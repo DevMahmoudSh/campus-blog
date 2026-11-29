@@ -1,5 +1,21 @@
 [
   {
+    "id": "lesson-11",
+    "title": "دوال التاريخ و NULL و UNION و EXISTS والاستعلامات المتداخلة في MySQL",
+    "excerpt": "تعلّم كيف تصفّي وتحسب بالتواريخ (YEAR و QUARTER و DATEDIFF و DATE_ADD)، وتتعامل مع القيم الفارغة بـ IFNULL و COALESCE، وتدمج النتائج بـ UNION، وتتحقق من الوجود بـ EXISTS، وتكتب استعلامات متداخلة داخل SELECT، مع أكواد SQL جاهزة للنسخ على قاعدة بيانات متجر صغير.",
+    "title_en": "MySQL Date Functions, NULL Handling, UNION, EXISTS & Subqueries",
+    "excerpt_en": "Learn how to filter and calculate with dates (YEAR, QUARTER, DATEDIFF, DATE_ADD), handle NULL with IFNULL and COALESCE, combine results with UNION, check existence with EXISTS, and write nested queries inside SELECT, with copy-ready SQL on a mini store database.",
+    "langs": [
+      "ar",
+      "en"
+    ],
+    "url": "/posts/lesson-11.html",
+    "category": "",
+    "tags": [],
+    "date": "2026-11-29",
+    "readMinutes": 11
+  },
+  {
     "id": "lesson-10",
     "title": "حساب العمر بدالة TIMESTAMPDIFF والتعامل مع الوقت والأعمدة المحتسبة في MySQL",
     "excerpt": "شرح حساب العمر بدقة باستخدام TIMESTAMPDIFF بدلاً من طرح السنوات، وعرض العمر بالسنوات والشهور باستخدام MOD، وتعامل الدالة مع أنواع DATE و DATETIME و TIME، ومقارنة الأوقات بدالتي TIMEDIFF و TIME_TO_SEC، ثم الأعمدة المحتسبة (Generated Columns) والفرق بين VIRTUAL و STORED، مع أمث",

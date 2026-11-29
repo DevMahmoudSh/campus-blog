@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دوال التاريخ و NULL و UNION و EXISTS والاستعلامات المتداخلة في MySQL | دفتر الدروس</title>
+  <meta name="description" content="تعلّم كيف تصفّي وتحسب بالتواريخ (YEAR و QUARTER و DATEDIFF و DATE_ADD)، وتتعامل مع القيم الفارغة بـ IFNULL و COALESCE، وتدمج النتائج بـ UNION، وتتحقق من الوجود بـ EXISTS، وتكتب استعلامات متداخلة داخل SELECT، مع أكواد SQL جاهزة للنسخ على قاعدة بيانات متجر صغير.">
+  <meta property="og:title" content="دوال التاريخ و NULL و UNION و EXISTS والاستعلامات المتداخلة في MySQL">
+  <meta property="og:description" content="تعلّم كيف تصفّي وتحسب بالتواريخ (YEAR و QUARTER و DATEDIFF و DATE_ADD)، وتتعامل مع القيم الفارغة بـ IFNULL و COALESCE، وتدمج النتائج بـ UNION، وتتحقق من الوجود بـ EXISTS، وتكتب استعلامات متداخلة داخل SELECT، مع أكواد SQL جاهزة للنسخ على قاعدة بيانات متجر صغير.">
+  <script>try{if(localStorage.getItem('lang')==='en'){var h=document.documentElement;h.lang='en';h.dir='ltr'}}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { ink: '#12263A', paper: '#F2F5F7', rule: '#CBD5DC', brand: '#0F766E' } } } };
+  </script>
+  <style>
+    html[lang="ar"] { --body: Tajawal, system-ui, sans-serif; --head: Cairo, Tajawal, system-ui, sans-serif; }
+    html[lang="en"] { --body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --head: var(--body); }
+    body { font-family: var(--body); }
+    .heading, .article h2, .article h3 { font-family: var(--head); }
+    [hidden] { display: none !important; }
+    html[lang="ar"] #lang-en, html[lang="en"] #lang-ar { display: none; }
+    .article { font-size: 1.0625rem; line-height: 1.95; }
+    .article > * + * { margin-top: 1rem; }
+    .article h2 { font-weight: 800; font-size: 1.5rem; line-height: 1.5; margin-top: 2.25rem; }
+    .article h3 { font-weight: 800; font-size: 1.2rem; line-height: 1.5; margin-top: 1.75rem; }
+    .article ul { list-style: disc; padding-inline-start: 1.5rem; }
+    .article ol { list-style: decimal; padding-inline-start: 1.5rem; }
+    .article a { color: #0F766E; text-decoration: underline; }
+    .article img { max-width: 100%; height: auto; border-radius: .5rem; }
+    .article :not(pre) > code { direction: ltr; unicode-bidi: isolate; background: #E3EAEE; padding: .1rem .4rem; border-radius: .25rem; font-size: .9em; }
+    .codebox { direction: ltr; border-radius: .6rem; overflow: hidden; background: #0d1117; }
+    .codebar { display: flex; justify-content: space-between; align-items: center; padding: .35rem .75rem; background: #161b22; color: #9aa7b4; font: 500 .8rem/1 ui-monospace, monospace; }
+    .codebar button { font: 700 .8rem/1 system-ui, sans-serif; color: #fff; background: #0F766E; border: 0; border-radius: .4rem; padding: .45rem .8rem; cursor: pointer; }
+    .codebar button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .codebox pre { margin: 0; text-align: left; overflow-x: auto; }
+    .codebox pre code.hljs { padding: 1rem; font-size: .9rem; line-height: 1.7; }
+  </style>
+</head>
+<body class="bg-paper text-ink antialiased">
+  <header class="bg-ink text-white">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <a href="/" class="heading font-extrabold text-xl" data-ar="دفتر الدروس" data-en="Lessons Notebook">دفتر الدروس</a>
+      <button id="lang-toggle" type="button" class="h-10 px-4 rounded-full border border-white/40 text-sm font-bold hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Switch to English" lang="en">English</button>
+    </div>
+  </header>
+  <main class="max-w-3xl mx-auto px-4 py-8">
+    <article>
+    <section id="lang-ar" lang="ar" dir="rtl">
+      <h1 class="heading font-extrabold text-3xl leading-snug">دوال التاريخ و NULL و UNION و EXISTS والاستعلامات المتداخلة في MySQL</h1>
+      <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-ink/60">
+        
+        <time datetime="2026-11-29">29 نوفمبر 2026</time>
+        <span>قراءة 11 د</span>
+        <span class="views inline-flex items-center gap-1.5 rounded-full bg-white border border-rule px-2.5 py-0.5" hidden><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b class="views-num text-ink"></b><span>مشاهدة</span></span>
+      </p>
+      <div class="article mt-6">
+<!--ar-start-->
+<code><style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+.lxa{font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;--ink:#0f172a;--mut:#475569;--line:#e2e8f0;--soft:#f8fafc;--brand:#0d9488;--brand2:#14b8a6;max-width:860px;margin:0 auto;color:var(--ink);line-height:1.8;font-size:16.5px;text-align:start}
+.lxa,.lxa *{box-sizing:border-box;direction:rtl}
+.lxa h1,.lxa h2,.lxa h3,.lxa h4,.lxa p,.lxa li,.lxa td,.lxa th,.lxa a,.lxa button,.lxa small{font-family:'Tajawal',system-ui,sans-serif}
+.lxa .hero{position:relative;overflow:hidden;border-radius:22px;padding:30px 28px;margin-bottom:18px;color:#fff;background:linear-gradient(225deg,#0f766e 0%,#14b8a6 55%,#34d399 100%);box-shadow:0 14px 30px -14px rgba(13,148,136,.65)}
+.lxa .hero::before{content:"";position:absolute;inset-inline-start:-40px;bottom:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08)}
+.lxa .hero::after{content:"";position:absolute;inset-inline-end:-30px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.14)}
+.lxa .hero-in{position:relative;z-index:1;display:flex;gap:16px;align-items:flex-start}
+.lxa .hero-ic{font-size:2.4rem;line-height:1;flex:none}
+.lxa .hero h1{margin:0 0 8px;font-size:1.8rem;font-weight:800;color:#fff;line-height:1.4}
+.lxa .hero p{margin:0 0 14px;color:#ecfdf5;font-size:1.02rem;line-height:1.7}
+.lxa .chips{display:flex;flex-wrap:wrap;gap:8px}
+.lxa .chips span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);padding:3px 12px;border-radius:999px;font-size:.78rem;font-weight:700}
+.lxa .nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);margin:0 0 22px;padding-top:10px;border-bottom:1px solid var(--line)}
+.lxa .nav-s{display:flex;gap:8px;overflow-x:auto;padding:0 2px 10px;scrollbar-width:none}
+.lxa .nav-s::-webkit-scrollbar{display:none}
+.lxa .nav a{flex:none;padding:6px 13px;border-radius:999px;font-size:.82rem;font-weight:700;color:var(--mut);background:#f1f5f9;text-decoration:none;border:1px solid var(--line);transition:background .2s,color .2s}
+.lxa .nav a:hover{background:#ccfbf1;color:#0f766e}
+.lxa .nav a.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.lxa .bar{height:3px;background:var(--line)}.lxa .bar i{display:block;height:100%;width:0;background:linear-gradient(270deg,var(--brand2),#34d399)}
+.lxa .dl{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:#fff;margin-bottom:28px}
+.lxa .dl-i{width:48px;height:48px;border-radius:12px;background:#fef2f2;border:1px solid #fee2e2;display:flex;align-items:center;justify-content:center;flex:none;color:#ef4444}
+.lxa .dl-t{flex:1;min-width:200px}.lxa .dl-t h4{margin:0;font-size:1rem;font-weight:800}.lxa .dl-t p{margin:2px 0 0;font-size:.86rem;color:#64748b;line-height:1.6}
+.lxa .lx-pdf{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border:0;border-radius:12px;cursor:pointer;color:#fff;font-weight:700;font-size:.95rem;background:linear-gradient(270deg,var(--brand),var(--brand2));box-shadow:0 8px 16px -8px rgba(13,148,136,.7);transition:transform .2s}
+.lxa .lx-pdf:hover{transform:translateY(-1px)}.lxa .lx-pdf:disabled{opacity:.7;cursor:wait;transform:none}
+.lxa .lx-pdf svg{width:18px;height:18px}
+.lxa .spin{animation:lxas 1s linear infinite}@keyframes lxas{to{transform:rotate(360deg)}}
+.lxa .sec{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 24px;margin:0 0 24px;box-shadow:0 1px 3px rgba(15,23,42,.05),0 12px 24px -18px rgba(15,23,42,.18);scroll-margin-top:84px}
+.lxa .sec-head{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.lxa .num{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#fff;background:linear-gradient(225deg,var(--brand),var(--brand2));box-shadow:0 6px 12px -6px rgba(13,148,136,.7)}
+.lxa .sec-head h2{margin:0;font-size:1.35rem;font-weight:800;line-height:1.5;color:var(--ink)}
+.lxa .sec-lead{margin:10px 0 0;color:var(--mut);font-size:.98rem}
+.lxa .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;font-size:.86em;background:#f1f5f9;border:1px solid #e5e9f0;padding:1px 6px;border-radius:6px;color:#0f766e;white-space:nowrap;direction:ltr;unicode-bidi:isolate;display:inline-block;line-height:1.5}
+.lxa .ex{margin-top:22px;padding-top:20px;border-top:1px dashed var(--line)}
+.lxa .sec-head+.ex,.lxa .sec-lead+.ex{margin-top:18px;padding-top:0;border-top:0}
+.lxa .ex-t{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:.98rem;font-weight:700;color:var(--ink);line-height:1.6}
+.lxa .ex-t::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--brand2)}
+.lxa .ex-d{margin:0 0 10px;color:var(--mut);font-size:.94rem}
+.lxa .ex-t+.code{margin-top:10px}.lxa .ex-d+.code{margin-top:4px}
+.lxa .code{border-radius:12px;overflow:hidden;background:#0f172a;border:1px solid #1e293b;margin:0 0 4px}
+.lxa .code,.lxa .code *{direction:ltr;text-align:left}
+.lxa .code bdi{direction:rtl}
+.lxa .code-bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;background:#1e293b;color:#94a3b8;font:700 .7rem ui-monospace,monospace;letter-spacing:.12em}
+.lxa .cp{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;border:1px solid #475569;background:transparent;color:#cbd5e1;cursor:pointer;font:600 .76rem 'Tajawal',system-ui,sans-serif;transition:background .2s,color .2s}
+.lxa .cp svg{width:14px;height:14px}.lxa .cp::after{content:attr(data-label)}
+.lxa .cp:hover{background:#334155}.lxa .cp.ok{color:#34d399;border-color:#34d399}
+.lxa .code .pre{display:block;margin:0;padding:14px 16px;overflow-x:auto;white-space:pre;color:#e2e8f0;font:.88rem/1.75 ui-monospace,SFMono-Regular,Menlo,monospace}
+.lxa .code .pre code{background:none;color:inherit;padding:0;font:inherit}
+.lxa .tk{color:#7dd3fc;font-weight:600}.lxa .ts{color:#fcd34d}.lxa .tn{color:#f0abfc}.lxa .tc{color:#64748b;font-style:italic}
+.lxa .note{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin:14px 0 0;border-radius:12px;border:1px solid;border-inline-start-width:4px;font-size:.93rem;line-height:1.7}
+.lxa .note .ic{font-size:1.15rem;line-height:1.5;flex:none}.lxa .note p{margin:0!important;color:inherit!important;min-width:0;overflow-wrap:anywhere}
+.lxa .note .k{background:rgba(255,255,255,.7);color:inherit;border-color:rgba(0,0,0,.08)}
+.lxa .tip{background:#fffbeb;border-color:#fde68a;border-inline-start-color:#f59e0b;color:#92400e}
+.lxa .warn{background:#fef2f2;border-color:#fecaca;border-inline-start-color:#ef4444;color:#991b1b}
+.lxa .good{background:#ecfdf5;border-color:#a7f3d0;border-inline-start-color:#10b981;color:#065f46}
+.lxa .tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:12px 0 0;background:#fff}
+.lxa table{width:100%;min-width:560px;border-collapse:collapse}
+.lxa th{padding:11px 14px;background:#f1f5f9;color:#334155;font-weight:700;font-size:.88rem;border-bottom:1px solid var(--line);text-align:start}
+.lxa td{padding:11px 14px;border-bottom:1px solid #f1f5f9;color:var(--mut);font-size:.92rem;vertical-align:top;text-align:start}
+.lxa td:first-child{width:26%;font-weight:700;color:var(--ink)}
+.lxa tr:last-child td{border-bottom:0}.lxa tr:hover td{background:var(--soft)}
+.lxa .lst{margin:0 0 12px;padding-inline-start:22px;padding-inline-end:0;color:var(--mut);font-size:.94rem;list-style:disc}
+.lxa .lst li{margin:4px 0}.lxa .lst li::marker{color:var(--brand2)}
+.lxa .ex>.lst{margin-top:4px}.lxa .lst+.code{margin-top:4px}.lxa .code+.lst,.lxa .code+.note{margin-top:12px}
+.lxa .ti{color:#99f6e4}
+.lxa .rv{opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s}.lxa .rv.in{opacity:1;transform:none}
+.lxa .top{position:fixed;inset-inline-end:18px;bottom:18px;z-index:40;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;color:#fff;background:var(--brand);box-shadow:0 8px 16px -4px rgba(13,148,136,.55);display:flex;align-items:center;justify-content:center;padding:0;opacity:0;pointer-events:none;transition:opacity .25s,transform .2s}
+.lxa .top.show{opacity:1;pointer-events:auto}
+.lxa-toast{position:fixed;top:16px;right:16px;z-index:99999;max-width:320px;padding:12px 16px;border-radius:14px;border-inline-start:6px solid #5eead4;background:#0f766e;color:#fff;font:600 .9rem/1.5 'Tajawal',system-ui,sans-serif;direction:rtl;box-shadow:0 20px 25px -5px rgba(15,118,110,.35);opacity:0;transform:translateY(-16px);transition:all .3s}
+.lxa-toast.show{opacity:1;transform:none}.lxa-toast.err{background:#b91c1c}.lxa-toast small{display:block;font-weight:400;opacity:.9}
+.lxa a:focus-visible,.lxa button:focus-visible{outline:3px solid #5eead4;outline-offset:2px}
+.lxa img,.lxa svg{max-width:100%}
+.lxa .hero h1,.lxa .sec-head h2,.lxa .sec-lead,.lxa .ex-d{overflow-wrap:anywhere}
+.lxa .sec-head h2,.lxa .dl-t{min-width:0}
+@media(prefers-reduced-motion:reduce){.lxa *{transition:none!important;animation:none!important}.lxa .rv{opacity:1;transform:none}}
+.lxa.pdf-mode{width:760px;max-width:none;margin:0;padding:2px 2px 28px;background:#fff}
+.lxa.pdf-mode *{letter-spacing:normal!important;word-spacing:normal!important;box-shadow:none!important;backdrop-filter:none!important;transition:none!important;animation:none!important;transform:none!important}
+.lxa.pdf-mode .rv{opacity:1!important}
+.lxa.pdf-mode .sec{border:0;border-top:2px solid var(--line);border-radius:0;padding:22px 0 4px;margin:0}
+.lxa.pdf-mode .tw{overflow:visible}.lxa.pdf-mode table{min-width:0}
+.lxa.pdf-mode .code .pre{white-space:pre-wrap;overflow:visible}
+@media(max-width:640px){
+.lxa:not(.pdf-mode){font-size:15.5px}
+.lxa:not(.pdf-mode) .hero{padding:22px 18px;border-radius:18px}
+.lxa:not(.pdf-mode) .hero-in{flex-direction:column;gap:10px}
+.lxa:not(.pdf-mode) .hero-ic{font-size:2rem}
+.lxa:not(.pdf-mode) .hero h1{font-size:1.32rem;line-height:1.5}
+.lxa:not(.pdf-mode) .hero p{font-size:.95rem}
+.lxa:not(.pdf-mode) .nav a{padding:6px 11px;font-size:.78rem}
+.lxa:not(.pdf-mode) .dl{padding:14px;gap:12px}
+.lxa:not(.pdf-mode) .dl-t{flex:1 1 calc(100% - 64px)}
+.lxa:not(.pdf-mode) .lx-pdf{width:100%}
+.lxa:not(.pdf-mode) .sec{padding:18px 14px;border-radius:16px;margin-bottom:18px}
+.lxa:not(.pdf-mode) .sec-head{gap:10px;align-items:flex-start}
+.lxa:not(.pdf-mode) .sec-head h2{font-size:1.1rem}
+.lxa:not(.pdf-mode) .num{width:36px;height:36px;font-size:1rem;border-radius:10px}
+.lxa:not(.pdf-mode) .k{white-space:normal;overflow-wrap:anywhere;display:inline;line-height:1.9;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lxa:not(.pdf-mode) .note{padding:11px 12px;gap:10px;font-size:.9rem}
+.lxa:not(.pdf-mode) .code .pre{font-size:.78rem;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.lxa:not(.pdf-mode) .lst{padding-inline-start:18px}
+.lxa:not(.pdf-mode) .tw{border:0;background:none;overflow:visible}
+.lxa:not(.pdf-mode) table,.lxa:not(.pdf-mode) thead,.lxa:not(.pdf-mode) tbody,.lxa:not(.pdf-mode) tr,.lxa:not(.pdf-mode) td{display:block;width:100%!important;min-width:0}
+.lxa:not(.pdf-mode) thead{display:none}
+.lxa:not(.pdf-mode) tr{border:1px solid var(--line);border-radius:12px;background:#fff;margin:0 0 10px;overflow:hidden}
+.lxa:not(.pdf-mode) tr:hover td{background:none}
+.lxa:not(.pdf-mode) td{padding:9px 12px;border-bottom:1px dashed #e2e8f0!important}
+.lxa:not(.pdf-mode) tr td:last-child{border-bottom:0!important}
+.lxa:not(.pdf-mode) td:first-child{background:#f1f5f9!important;border-bottom:1px solid var(--line)!important}
+.lxa:not(.pdf-mode) td[data-label]:not(:first-child)::before{content:attr(data-label);display:block;margin-bottom:2px;font:700 .74rem 'Tajawal',system-ui,sans-serif;color:#0f766e}
+.lxa:not(.pdf-mode) .top{width:40px;height:40px;bottom:14px}
+}
+</style>
+
+<div class="lxa" dir="rtl" lang="ar" data-lesson="dates-ar">
+<div class="hero"><div class="hero-in"><span class="hero-ic">📅</span><div>
+<h1>دوال التاريخ والتعامل مع NULL ودمج النتائج والاستعلامات المتداخلة في MySQL</h1>
+<p>شرح عملي على قاعدة بيانات متجر صغير: التصفية والحساب بالتواريخ، والتعامل مع NULL باستخدام IFNULL و COALESCE، ودمج النتائج بـ UNION، والتحقق من الوجود بـ EXISTS، والاستعلامات المتداخلة داخل SELECT.</p>
+<div class="chips"><span>MySQL</span><span>6 محاور</span><span>أكواد SQL جاهزة للنسخ</span></div>
+</div></div></div>
+<div class="nav" data-pdf-ignore><div class="nav-s"><a href="#" data-t="s1">1 · قاعدة التدريب</a><a href="#" data-t="s2">2 · التواريخ</a><a href="#" data-t="s3">3 · قيم NULL</a><a href="#" data-t="s4">4 · UNION</a><a href="#" data-t="s5">5 · EXISTS</a><a href="#" data-t="s6">6 · الاستعلامات المتداخلة</a></div><div class="bar"><i></i></div></div>
+<div class="dl" data-pdf-ignore>
+<div class="dl-i"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg></div>
+<div class="dl-t"><h4>تحميل ملخص المحاضرة</h4><p>ملف PDF منسّق وجاهز للمراجعة والطباعة دون اتصال</p></div>
+<button type="button" class="lx-pdf"><span class="pi"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg></span><span class="pl">تحميل الملخص (PDF)</span></button>
+</div>
+<section class="sec rv" id="dates-ar-s1"><div class="sec-head"><div class="num">1</div><h2>بيئة التدريب (الجداول والبيانات التجريبية)</h2></div><p class="sec-lead">قاعدة بيانات متجر صغير من 3 جداول (<span class="k">customers</span> و <span class="k">orders</span> و <span class="k">suppliers</span>) لتجربة كل الاستعلامات في هذه المحاضرة.</p><div class="ex"><h3 class="ex-t">إنشاء الجداول</h3><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>-- 1. جدول العملاء
+CREATE TABLE customers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    city VARCHAR(50),
+    phone VARCHAR(20) NULL,
+    backup_phone VARCHAR(20) NULL,
+    joined_at DATE NOT NULL
+);
+
+-- 2. جدول الطلبات
+CREATE TABLE orders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    total_amount DECIMAL(10, 2) NOT NULL,
+    discount DECIMAL(10, 2) NULL,
+    order_date DATE NOT NULL,
+    FOREIGN KEY (customer_id) REFERENCES customers(id)
+);
+
+-- 3. جدول الموردين
+CREATE TABLE suppliers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    city VARCHAR(50)
+);</code></div></div></div><div class="ex"><h3 class="ex-t">إدخال البيانات التجريبية</h3><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>INSERT INTO customers (full_name, city, phone, backup_phone, joined_at) VALUES
+('Ahmad Ali', 'Gaza', '0599111111', NULL, '2025-05-10'),
+('Sara Mahmoud', 'Ramallah', NULL, '0599222222', '2026-01-15'),
+('Khaled Hassan', 'Nablus', NULL, NULL, '2026-06-20'),
+('Mona Saeed', 'Gaza', '0599444444', '0599555555', '2026-11-01');
+
+INSERT INTO orders (customer_id, total_amount, discount, order_date) VALUES
+(1, 500.00, 50.00, '2026-02-15'),
+(1, 300.00, NULL,  '2026-11-20'),
+(2, 1200.00, 100.00, '2026-03-10'),
+(2, 250.00, NULL,  '2026-11-05'),
+(3, 800.00, 20.00, '2026-11-22');
+
+INSERT INTO suppliers (full_name, city) VALUES
+('Al-Noor Co.', 'Gaza'),
+('Ahmad Ali', 'Gaza'),
+('Al-Amal Est.', 'Hebron');</code></div></div></div></section>
+<section class="sec rv" id="dates-ar-s2"><div class="sec-head"><div class="num">2</div><h2>حسابات التاريخ والتصفية</h2></div><div class="ex"><h3 class="ex-t">التصفية حسب السنة والربع (YEAR و QUARTER)</h3><p class="ex-d">تقسم <span class="k">QUARTER()</span> السنة إلى 4 أرباع (من 1 إلى 4)، ويُفضّل استخدامها مع <span class="k">YEAR()</span> حتى لا تجلب نفس الربع من سنوات مختلفة.</p><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT * FROM orders
+WHERE YEAR(order_date) = 2026 AND QUARTER(order_date) = 1;</code></div></div></div><div class="ex"><h3 class="ex-t">حساب الفرق بالأيام (DATEDIFF)</h3><p class="ex-d">تطرح التاريخ الثاني من الأول (<span class="k">date1 - date2</span>) وتُرجع الفرق بالأيام فقط دون اعتبار الوقت. ضع التاريخ الأحدث أولاً لتحصل على رقم موجب.</p><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT full_name, DATEDIFF(CURDATE(), joined_at) AS days_since_joined
+FROM customers;</code></div></div></div><div class="ex"><h3 class="ex-t">إضافة وطرح الفترات الزمنية (DATE_ADD و DATE_SUB)</h3><p class="ex-d">للتقدّم أو الرجوع في الزمن باستخدام <span class="k">INTERVAL</span> مع وحدات مثل <span class="k">HOUR</span> و <span class="k">DAY</span> و <span class="k">WEEK</span> و <span class="k">MONTH</span> و <span class="k">QUARTER</span> و <span class="k">YEAR</span> أو وحدات مركبة مثل <span class="k">YEAR_MONTH</span>.</p><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>-- الطلبات خلال آخر 7 أيام
+SELECT * FROM orders
+WHERE order_date &gt;= DATE_SUB(CURDATE(), INTERVAL 7 DAY);
+
+-- نهاية الضمان: بعد 30 يوماً من تاريخ الطلب
+SELECT id, order_date, DATE_ADD(order_date, INTERVAL 30 DAY) AS warranty_end
+FROM orders;</code></div></div><ul class="lst"><li>تتعامل تلقائياً مع نهايات الشهور والسنوات الكبيسة (إضافة شهر إلى <span class="k">'2026-01-31'</span> تعطي <span class="k">'2026-02-28'</span>).</li><li>إضافة ساعات أو دقائق إلى عمود <span class="k">DATE</span> تحوّل النتيجة تلقائياً إلى <span class="k">DATETIME</span>.</li><li>يمكن استخدام الصيغة المختصرة: <span class="k">CURDATE() - INTERVAL 7 DAY</span>.</li></ul></div><div class="ex"><h3 class="ex-t">التصفية ضمن نطاق تاريخي (BETWEEN)</h3><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT id, customer_id, total_amount, order_date
+FROM orders
+WHERE order_date BETWEEN '2026-11-01' AND '2026-11-30';</code></div></div><div class="note tip"><span class="ic">💡</span><p>تشمل <span class="k">BETWEEN</span> التاريخين معاً (البداية والنهاية). ومع عمود <span class="k">DATETIME</span> يعني <span class="k">'2026-11-30'</span> منتصف الليل، فتضيع الصفوف التي بعده في نفس اليوم.</p></div><div class="note warn"><span class="ic">⚠️</span><p><strong>فخ الأداء مع الفهرس:</strong> وضع عمود التاريخ داخل دالة مثل <span class="k">YEAR(order_date) = 2026</span> يمنع MySQL من استخدام الفهرس على هذا العمود. البديل الأسرع هو التصفية المباشرة بنطاق.</p></div><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>-- بطيء: الدالة تمنع استخدام الفهرس
+SELECT * FROM orders WHERE YEAR(order_date) = 2026;
+
+-- سريع: النطاق المباشر يستفيد من الفهرس
+SELECT * FROM orders
+WHERE order_date &gt;= '2026-01-01' AND order_date &lt; '2027-01-01';</code></div></div></div></section>
+<section class="sec rv" id="dates-ar-s3"><div class="sec-head"><div class="num">3</div><h2>التعامل مع القيم الفارغة (IFNULL و COALESCE)</h2></div><p class="sec-lead">في SQL تعني <span class="k">NULL</span> قيمة مجهولة، وأي عملية حسابية تتضمن <span class="k">NULL</span> تكون نتيجتها <span class="k">NULL</span>.</p><div class="ex"><h3 class="ex-t">الفرق بين IFNULL و COALESCE</h3><div class="tw"><table class="cmp fmt"><thead><tr><th>وجه المقارنة</th><th><span class="k">IFNULL(a, b)</span></th><th><span class="k">COALESCE(a, b, c, ...)</span></th></tr></thead><tbody><tr><td>عدد المعاملات</td><td>معاملان فقط</td><td>عدد غير محدود</td></tr><tr><td>التوافق مع المعيار</td><td>خاصة بـ MySQL</td><td>معيار ANSI SQL (تعمل في كل قواعد البيانات)</td></tr><tr><td>طريقة العمل</td><td>تُرجع <span class="k">b</span> إذا كانت <span class="k">a</span> تساوي <span class="k">NULL</span></td><td>تُرجع أول قيمة غير <span class="k">NULL</span> من اليسار إلى اليمين</td></tr></tbody></table></div></div><div class="ex"><h3 class="ex-t">IFNULL: حساب المبلغ الصافي</h3><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT id, total_amount, (total_amount - IFNULL(discount, 0)) AS net_amount
+FROM orders;</code></div></div></div><div class="ex"><h3 class="ex-t">COALESCE: اختيار أول رقم هاتف متاح</h3><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT full_name, COALESCE(phone, backup_phone, 'No Phone Available') AS contact
+FROM customers;</code></div></div></div><div class="ex"><h3 class="ex-t">تحذير: استبدال الأرقام بنص في COALESCE</h3><p class="ex-d">إذا استبدلت <span class="k">NULL</span> في عمود رقمي بنص (مثل <span class="k">COALESCE(price, 'Not Available')</span>) يتحول عمود النتيجة كله إلى نص، وهذا يسبب ثلاث مشاكل:</p><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>-- تتحول النتيجة إلى نص: تجنّب هذا
+SELECT COALESCE(price, 'Not Available') FROM products;
+
+-- تبقى رقمية: الأفضل
+SELECT COALESCE(price, 0) FROM products;</code></div></div><ul class="lst"><li><strong>الترتيب (<span class="k">ORDER BY</span>):</strong> يصبح الترتيب أبجدياً بدل الرقمي (يظهر <span class="k">'100'</span> قبل <span class="k">'20'</span>).</li><li><strong>العمليات الحسابية:</strong> استخدام <span class="k">SUM</span> أو الجمع على العمود الناتج قد يعطي نتائج غير دقيقة لأن النص يُعتبر صفراً عند التحويل الرقمي.</li><li><strong>الكود الخلفي:</strong> تصل القيم إلى لغات البرمجة (PHP و JavaScript و Python) كنص String بدل Int أو Float.</li></ul><div class="note good"><span class="ic">✅</span><p><strong>البديل الأفضل:</strong> استبدل <span class="k">NULL</span> برقم مثل <span class="k">0</span> داخل الاستعلام، أو اتركها <span class="k">NULL</span> واعرض عبارة مثل "غير متوفر" في واجهة المستخدم.</p></div></div></section>
+<section class="sec rv" id="dates-ar-s4"><div class="sec-head"><div class="num">4</div><h2>دمج نتائج الاستعلامات (UNION و UNION ALL)</h2></div><p class="sec-lead">تُستخدم لرصّ نتائج استعلامين <span class="k">SELECT</span> أو أكثر عمودياً، بشرط أن يتساوى عدد الأعمدة وتتوافق أنواع بياناتها.</p><ul class="lst"><li><strong><span class="k">UNION</span>:</strong> تدمج النتائج وتحذف الصفوف المكررة (أبطأ لأن MySQL يجب أن ترتّب الصفوف وتزيل التكرار في الذاكرة).</li><li><strong><span class="k">UNION ALL</span>:</strong> تدمج كل النتائج مع إبقاء المكرر (أسرع بكثير وهي الخيار الافتراضي الموصى به).</li></ul><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT full_name, city, 'Customer' AS role FROM customers
+UNION ALL
+SELECT full_name, city, 'Supplier' AS role FROM suppliers
+ORDER BY full_name ASC;</code></div></div><ul class="lst"><li>أسماء الأعمدة في النتيجة النهائية تُؤخذ من أول <span class="k">SELECT</span> فقط.</li><li>أي <span class="k">ORDER BY</span> في النهاية يرتّب النتيجة المدموجة كلها.</li></ul><div class="note tip"><span class="ic">💡</span><p>الاسم <span class="k">Ahmad Ali</span> موجود في الجدولين، لكن الصفين يختلفان في عمود <span class="k">role</span>، لذلك حتى <span class="k">UNION</span> ستُبقي الصفين معاً.</p></div></section>
+<section class="sec rv" id="dates-ar-s5"><div class="sec-head"><div class="num">5</div><h2>التحقق من الوجود (WHERE EXISTS و WHERE NOT EXISTS)</h2></div><p class="sec-lead">تفحص هل يُرجع الاستعلام الفرعي صفاً واحداً على الأقل. تتوقف عن البحث عند أول تطابق (فهي سريعة جداً)، ونكتب <span class="k">SELECT 1</span> عرفاً لأن القيم المُرجعة لا تهم.</p><div class="ex"><h3 class="ex-t">العملاء الذين لديهم طلب واحد على الأقل</h3><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.id, c.full_name
+FROM customers c
+WHERE EXISTS (
+    SELECT 1 FROM orders o WHERE o.customer_id = c.id
+);</code></div></div></div><div class="ex"><h3 class="ex-t">العملاء الذين لم يطلبوا أبداً (Anti-Join)</h3><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.id, c.full_name
+FROM customers c
+WHERE NOT EXISTS (
+    SELECT 1 FROM orders o WHERE o.customer_id = c.id
+);</code></div></div></div><div class="ex"><h3 class="ex-t">لماذا NOT EXISTS أأمن من NOT IN (فخ NULL)</h3><ul class="lst"><li><strong>مع <span class="k">NOT IN</span>:</strong> إذا أرجع الاستعلام الفرعي قيمة <span class="k">NULL</span> واحدة فقط (مثل <span class="k">4 NOT IN (1, 2, NULL)</span>) تُقيَّم العبارة هكذا: <span class="k">4 != 1 AND 4 != 2 AND 4 != NULL</span>. ولأن مقارنة أي قيمة مع <span class="k">NULL</span> تعطي UNKNOWN تصبح العبارة كلها UNKNOWN، فيُرجع الاستعلام 0 صفوف (نتيجة فارغة).</li><li><strong>مع <span class="k">NOT EXISTS</span>:</strong> تُتجاهل الصفوف غير المطابقة (بما فيها <span class="k">NULL</span>) بأمان، فتكون النتيجة دقيقة دائماً.</li></ul><div class="note tip"><span class="ic">💡</span><p>إذا اضطررت لاستخدام <span class="k">NOT IN</span> فاستبعد القيم الفارغة صراحةً داخل الاستعلام الفرعي:</p></div><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.id, c.full_name
+FROM customers c
+WHERE c.id NOT IN (
+    SELECT customer_id FROM orders WHERE customer_id IS NOT NULL
+);</code></div></div></div></section>
+<section class="sec rv" id="dates-ar-s6"><div class="sec-head"><div class="num">6</div><h2>الاستعلام المتداخل داخل SELECT (Scalar Subquery)</h2></div><p class="sec-lead">يُستخدم لحساب قيمة واحدة وعرضها كعمود إضافي بجانب كل صف من الاستعلام الخارجي.</p><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT
+    c.full_name,
+    (SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.id) AS orders_count,
+    IFNULL(
+        (SELECT SUM(o.total_amount) FROM orders o WHERE o.customer_id = c.id),
+    0) AS total_spent
+FROM customers c;</code></div></div><ul class="lst"><li><strong>القاعدة الذهبية:</strong> يجب أن يُرجع الاستعلام الفرعي داخل <span class="k">SELECT</span> قيمة واحدة على الأكثر (صف واحد وعمود واحد)، وإلا يظهر الخطأ <span class="k">Subquery returns more than 1 row</span>.</li><li><strong>عند عدم وجود تطابق:</strong> الدوال التجميعية مثل <span class="k">SUM</span> تُرجع <span class="k">NULL</span> (لذلك يُنصح بتغليفها بـ <span class="k">IFNULL</span>)، بينما <span class="k">COUNT(*)</span> تُرجع <span class="k">0</span>.</li><li><strong>الأداء:</strong> تُنفَّذ كاستعلام فرعي مرتبط مرة لكل صف في الجدول الخارجي، وهذا مناسب للجداول الصغيرة والمتوسطة. أما مع البيانات الضخمة فإعادة كتابتها بـ <span class="k">LEFT JOIN</span> مع <span class="k">GROUP BY</span> أسرع غالباً.</li></ul><div class="ex"><h3 class="ex-t">البديل باستخدام LEFT JOIN</h3><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.full_name,
+       COUNT(o.id) AS orders_count,
+       IFNULL(SUM(o.total_amount), 0) AS total_spent
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id, c.full_name;</code></div></div></div></section>
+<button type="button" class="top" data-pdf-ignore aria-label="العودة للأعلى"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg></button>
+</div>
+
+<script>
+(function(){
+var CFG={"sel": ".lxa[data-lesson=\"dates-ar\"]", "idp": "dates-ar-", "toastCls": "lxa-toast", "dir": "rtl", "lang": "ar", "filename": "MySQL-Dates-NULL-Union-Subqueries-AR.pdf", "pdfTitle": "دوال التاريخ والتعامل مع NULL ودمج النتائج والاستعلامات المتداخلة في MySQL", "headerText": "التواريخ و NULL و UNION والاستعلامات المتداخلة", "headerSub": "ملخص المحاضرة", "t": {"prep": "جارٍ التحضير… ", "page": "صفحة {n} من {p}", "ok": "الملف جاهز! 📄", "okS": "جارٍ تنزيل ملخص المحاضرة", "err": "تعذّر إنشاء الملف", "errS": "حاول مرة أخرى أو استخدم متصفح الكمبيوتر", "copy": "نسخ", "copied": "تم النسخ!", "cpT": "تم النسخ! 🚀", "cpS": "الكود جاهز للصق", "cpErr": "فشل النسخ", "cpErrS": "حدد الكود وانسخه يدوياً"}},RTL=CFG.dir==='rtl';
+var LH='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',LP='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+var PW=210,PH=297,MX=12,TOP=16,BOT=15,CMM=PW-MX*2,CW=760,MPP=CMM/CW,PCPX=(PH-TOP-BOT)/MPP;
+var SPIN='<svg class="spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle opacity=".25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path opacity=".75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>';
+function toast(t,s,err){var el=document.createElement('div');el.className=CFG.toastCls+(err?' err':'');
+el.innerHTML='<div></div><small></small>';el.firstChild.textContent=t;el.lastChild.textContent=s||'';
+document.body.appendChild(el);requestAnimationFrame(function(){el.classList.add('show');});
+setTimeout(function(){el.classList.remove('show');setTimeout(function(){el.remove();},350);},2600);}
+function loadScript(src,ready){return new Promise(function(res,rej){if(ready())return res();
+var s=document.createElement('script'),t=setTimeout(function(){rej(new Error('timeout'));},20000);
+s.src=src;s.onload=function(){clearTimeout(t);res();};s.onerror=function(){clearTimeout(t);rej(new Error('load'));};document.head.appendChild(s);});}
+function tick(){return new Promise(function(r){requestAnimationFrame(function(){setTimeout(r,0);});});}
+function pickScale(w,h){var ua=navigator.userAgent,ios=/iP(hone|ad|od)/i.test(ua),mob=ios||/Android/i.test(ua)||innerWidth<768;
+var s=mob?2:3,A=ios?14e6:(mob?40e6:60e6),S=ios?16000:30000;while(s>1&&(w*s*h*s>A||h*s>S))s-=.25;return Math.max(s,1);}
+function getCands(clone){var base=clone.getBoundingClientRect().top,cand=[];
+[].slice.call(clone.querySelectorAll('.sec, .sec > .ex, .sec > .note, .sec > .tw')).forEach(function(el){
+if(el.classList.contains('sec')){cand.push(el.getBoundingClientRect().top-base);return;}
+var p=el.previousElementSibling;if(!p||p.classList.contains('sec-head')||p.classList.contains('sec-lead'))return;
+cand.push(el.getBoundingClientRect().top-base);});return cand.sort(function(a,b){return a-b;});}
+function computeBreaks(big,cands,sc){var ctx=big.getContext('2d'),W=big.width,Hc=big.height,P=PCPX*sc,band=Math.ceil(sc*1.5),
+c=cands.map(function(v){return Math.round(v*sc);}),br=[0],st=0;
+function blank(y){var d=ctx.getImageData(0,y,W,band).data;for(var i=0;i<d.length;i+=4)if(d[i]<235||d[i+1]<235||d[i+2]<235)return false;return true;}
+while(Hc-st>P+1){var lim=Math.floor(st+P-band),best=-1;
+for(var i=0;i<c.length;i++)if(c[i]>st+40*sc&&c[i]<=lim)best=c[i];
+var t=best<0?lim:best,y=t,min=st+P*.4;while(y>min&&!blank(y))y--;if(y<=min)y=t;br.push(y/sc);st=y;}
+br.push(Hc/sc);return br;}
+function strip(w,h,a,fa,ca,b,fb,cb,bDir){var c=document.createElement('canvas');c.width=Math.round(w*12);c.height=Math.round(h*12);
+var x=c.getContext('2d'),W=c.width,Hh=c.height;x.textBaseline='middle';
+x.font=fa;x.fillStyle=ca;x.direction=CFG.dir;x.textAlign=RTL?'right':'left';x.fillText(a,RTL?W-4:4,Hh/2);
+x.font=fb;x.fillStyle=cb;x.direction=bDir||CFG.dir;x.textAlign=RTL?'left':'right';x.fillText(b,RTL?4:W-4,Hh/2);
+var u=c.toDataURL('image/png');c.width=c.height=0;return u;}
+var KW='SELECT|FROM|WHERE|AND|OR|NOT|NULL|IS|IN|AS|ON|BY|ASC|DESC|ORDER|GROUP|LEFT|JOIN|UNION|ALL|EXISTS|BETWEEN|INTERVAL|YEAR|QUARTER|DAY|DATEDIFF|CURDATE|DATE_ADD|DATE_SUB|IFNULL|COALESCE|COUNT|SUM|CREATE|TABLE|INSERT|INTO|VALUES|PRIMARY|FOREIGN|KEY|REFERENCES|AUTO_INCREMENT|INT|VARCHAR|DECIMAL|DATE';
+var HL=new RegExp("(--[^\\n]*)|('[^'\\n]*')|(`[^`\\n]*`)|\\b(\\d+)\\b|\\b("+KW+")\\b","gi"),AR=/[\u0600-\u06FF]/;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function highlight(root){[].slice.call(root.querySelectorAll('.code .pre code')).forEach(function(c){
+if(c.getAttribute('data-hl'))return;c.setAttribute('data-hl','1');
+c.innerHTML=esc(c.textContent).replace(HL,function(m,cm,st,bt,nu,kw){
+if(cm){return '<span class="tc">--'+cm.slice(2).replace(/[\u0600-\u06FF](?:[\u0600-\u06FF\s\d]*[\u0600-\u06FF])?/g,function(a){return '<bdi dir="rtl">'+a+'</bdi>';})+'</span>';}
+if(st)return '<span class="ts">'+st+'</span>';if(bt)return '<span class="ti">'+bt+'</span>';
+if(nu)return '<span class="tn">'+nu+'</span>';return '<span class="tk">'+kw+'</span>';});});}
+function init(root){
+if(root.getAttribute('data-bound'))return;root.setAttribute('data-bound','1');root.setAttribute('dir',CFG.dir);
+highlight(root);
+[].slice.call(root.querySelectorAll('table')).forEach(function(t){var th=t.querySelectorAll('thead th');
+[].slice.call(t.querySelectorAll('tbody tr')).forEach(function(r){[].slice.call(r.children).forEach(function(td,k){if(th[k])td.setAttribute('data-label',th[k].textContent.trim());});});});
+var busy=false,bar=root.querySelector('.bar i'),topBtn=root.querySelector('.top'),chips=[].slice.call(root.querySelectorAll('.nav a')),navS=root.querySelector('.nav-s');
+async function pdfExport(btn){
+if(busy)return;busy=true;
+var pi=btn.querySelector('.pi'),pl=btn.querySelector('.pl'),oi=pi.innerHTML,ol=pl.textContent,timer=null,big=null;
+function prog(p){pl.textContent=CFG.t.prep+Math.round(p)+'%';}
+btn.disabled=true;pi.innerHTML=SPIN;prog(2);
+try{
+var job=(async function(){
+await tick();
+await loadScript(LH,function(){return !!window.html2canvas;});
+await loadScript(LP,function(){return !!(window.jspdf&&window.jspdf.jsPDF);});
+if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+prog(12);
+var font=getComputedStyle(root).fontFamily||'Arial, sans-serif';
+var clone=root.cloneNode(true);clone.removeAttribute('data-bound');clone.classList.add('pdf-mode');
+clone.setAttribute('dir',CFG.dir);clone.setAttribute('lang',CFG.lang);clone.style.direction=CFG.dir;
+clone.querySelectorAll('[data-pdf-ignore],button,script').forEach(function(e){e.remove();});
+var holder=document.createElement('div');holder.setAttribute('data-pdf-holder',CFG.idp);holder.setAttribute('aria-hidden','true');holder.setAttribute('dir',CFG.dir);
+holder.style.cssText='direction:'+CFG.dir+';position:fixed;left:-10000px;top:0;width:'+CW+'px;background:#fff;pointer-events:none;';
+holder.appendChild(clone);document.body.appendChild(holder);await tick();
+var H=Math.ceil(clone.getBoundingClientRect().height),scale=pickScale(CW,Math.ceil(H*1.25)),cands=[];
+prog(20);
+big=await html2canvas(clone,{scale:scale,width:CW,windowWidth:CW,windowHeight:Math.ceil(H*1.5)+400,scrollX:0,scrollY:0,useCORS:true,backgroundColor:'#fff',logging:false,onclone:function(d,el){cands=getCands(el);}});
+prog(60);
+var sc=big.width/CW,br=computeBreaks(big,cands,sc);
+var pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+pdf.setProperties({title:CFG.pdfTitle,subject:CFG.pdfTitle,creator:location.hostname});
+var pages=br.length-1;
+var hdr=strip(CMM,7,CFG.headerText,'700 38px '+font,'#0f766e',CFG.headerSub,'500 34px '+font,'#94a3b8');
+for(var i=0;i<pages;i++){
+if(i)pdf.addPage();
+var b0=br[i],b1=br[i+1],sy=Math.round(b0*sc),sh=Math.max(1,Math.min(big.height-sy,Math.round(b1*sc)-sy));
+var sl=document.createElement('canvas');sl.width=big.width;sl.height=sh;
+var cx=sl.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,sl.width,sl.height);cx.drawImage(big,0,sy,big.width,sh,0,0,big.width,sh);
+var img=sl.toDataURL('image/jpeg',.93);sl.width=sl.height=0;
+pdf.addImage(img,'JPEG',MX,TOP,CMM,(sh/sc)*MPP,undefined,'FAST');
+pdf.setFillColor(13,148,136);pdf.rect(0,0,PW,2.4,'F');pdf.setFillColor(52,211,153);pdf.rect(RTL?PW-70:0,0,70,2.4,'F');
+pdf.setDrawColor(226,232,240);pdf.setLineWidth(.3);
+if(i){pdf.addImage(hdr,'PNG',MX,5,CMM,7);pdf.line(MX,13,PW-MX,13);}
+var ftr=strip(CMM,7,CFG.t.page.replace('{n}',i+1).replace('{p}',pages),'500 34px '+font,'#64748b',location.hostname,'500 34px '+font,'#64748b','ltr');
+pdf.line(MX,PH-12,PW-MX,PH-12);pdf.addImage(ftr,'PNG',MX,PH-11,CMM,7);
+prog(60+((i+1)/pages)*35);await tick();}
+big.width=big.height=0;big=null;prog(98);await tick();pdf.save(CFG.filename);
+})();
+var to=new Promise(function(_,rej){timer=setTimeout(function(){rej(new Error('PDF export timeout'));},120000);});
+job.catch(function(){});
+await Promise.race([job,to]);toast(CFG.t.ok,CFG.t.okS);
+}catch(e){console.error(e);toast(CFG.t.err,CFG.t.errS,true);}
+finally{clearTimeout(timer);if(big)big.width=big.height=0;
+document.querySelectorAll('[data-pdf-holder="'+CFG.idp+'"]').forEach(function(el){el.remove();});
+busy=false;btn.disabled=false;pi.innerHTML=oi;pl.textContent=ol;}
+}
+function copyText(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);
+return new Promise(function(res,rej){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();
+try{document.execCommand('copy')?res():rej();}catch(e){rej(e);}a.remove();});}
+root.addEventListener('click',function(e){
+var cp=e.target.closest('.cp');
+if(cp){copyText(cp.closest('.code').querySelector('code').innerText.trim()).then(function(){
+cp.dataset.label=CFG.t.copied;cp.classList.add('ok');toast(CFG.t.cpT,CFG.t.cpS);
+setTimeout(function(){cp.dataset.label=CFG.t.copy;cp.classList.remove('ok');},1800);
+}).catch(function(){toast(CFG.t.cpErr,CFG.t.cpErrS,true);});return;}
+var pb=e.target.closest('.lx-pdf');if(pb){pdfExport(pb);return;}
+var a=e.target.closest('.nav a');
+if(a){e.preventDefault();var t=root.querySelector('#'+CFG.idp+a.getAttribute('data-t'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return;}
+if(e.target.closest('.top'))root.scrollIntoView({behavior:'smooth',block:'start'});});
+function onScroll(){var r=root.getBoundingClientRect(),tot=r.height-innerHeight;
+bar.style.width=Math.max(0,Math.min(1,tot>0?-r.top/tot:0))*100+'%';topBtn.classList.toggle('show',-r.top>700&&r.bottom>200);}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+var rv=[].slice.call(root.querySelectorAll('.rv'));
+if('IntersectionObserver' in window){
+var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});},{threshold:.02});
+rv.forEach(function(el){io.observe(el);});
+var io2=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;
+var id=en.target.closest('.sec').id.replace(CFG.idp,'');
+chips.forEach(function(c){var on=c.getAttribute('data-t')===id;c.classList.toggle('on',on);
+if(on){var cr=c.getBoundingClientRect(),nr=navS.getBoundingClientRect();navS.scrollBy({left:(cr.left+cr.width/2)-(nr.left+nr.width/2),behavior:'smooth'});}});});},{rootMargin:'-90px 0px -65% 0px'});
+[].slice.call(root.querySelectorAll('.sec-head')).forEach(function(h){io2.observe(h);});
+}else rv.forEach(function(el){el.classList.add('in');});
+}
+[].slice.call(document.querySelectorAll(CFG.sel)).forEach(init);
+})();
+</script>
+</code>
+<!--ar-end-->
+      </div>
+    </section>
+    <section id="lang-en" lang="en" dir="ltr">
+      <h1 class="heading font-extrabold text-3xl leading-snug">MySQL Date Functions, NULL Handling, UNION, EXISTS &amp; Subqueries</h1>
+      <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-ink/60">
+        
+        <time datetime="2026-11-29">November 29, 2026</time>
+        <span>11 min read</span>
+        <span class="views inline-flex items-center gap-1.5 rounded-full bg-white border border-rule px-2.5 py-0.5" hidden><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b class="views-num text-ink"></b><span>views</span></span>
+      </p>
+      <div class="article mt-6">
+<!--en-start-->
+<code><style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+.lxe{font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;--ink:#0f172a;--mut:#475569;--line:#e2e8f0;--soft:#f8fafc;--brand:#0d9488;--brand2:#14b8a6;max-width:860px;margin:0 auto;color:var(--ink);line-height:1.8;font-size:16.5px;text-align:start}
+.lxe,.lxe *{box-sizing:border-box;direction:ltr}
+.lxe h1,.lxe h2,.lxe h3,.lxe h4,.lxe p,.lxe li,.lxe td,.lxe th,.lxe a,.lxe button,.lxe small{font-family:'Tajawal',system-ui,sans-serif}
+.lxe .hero{position:relative;overflow:hidden;border-radius:22px;padding:30px 28px;margin-bottom:18px;color:#fff;background:linear-gradient(135deg,#0f766e 0%,#14b8a6 55%,#34d399 100%);box-shadow:0 14px 30px -14px rgba(13,148,136,.65)}
+.lxe .hero::before{content:"";position:absolute;inset-inline-start:-40px;bottom:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08)}
+.lxe .hero::after{content:"";position:absolute;inset-inline-end:-30px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.14)}
+.lxe .hero-in{position:relative;z-index:1;display:flex;gap:16px;align-items:flex-start}
+.lxe .hero-ic{font-size:2.4rem;line-height:1;flex:none}
+.lxe .hero h1{margin:0 0 8px;font-size:1.8rem;font-weight:800;color:#fff;line-height:1.4}
+.lxe .hero p{margin:0 0 14px;color:#ecfdf5;font-size:1.02rem;line-height:1.7}
+.lxe .chips{display:flex;flex-wrap:wrap;gap:8px}
+.lxe .chips span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);padding:3px 12px;border-radius:999px;font-size:.78rem;font-weight:700}
+.lxe .nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);margin:0 0 22px;padding-top:10px;border-bottom:1px solid var(--line)}
+.lxe .nav-s{display:flex;gap:8px;overflow-x:auto;padding:0 2px 10px;scrollbar-width:none}
+.lxe .nav-s::-webkit-scrollbar{display:none}
+.lxe .nav a{flex:none;padding:6px 13px;border-radius:999px;font-size:.82rem;font-weight:700;color:var(--mut);background:#f1f5f9;text-decoration:none;border:1px solid var(--line);transition:background .2s,color .2s}
+.lxe .nav a:hover{background:#ccfbf1;color:#0f766e}
+.lxe .nav a.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.lxe .bar{height:3px;background:var(--line)}.lxe .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand2),#34d399)}
+.lxe .dl{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:#fff;margin-bottom:28px}
+.lxe .dl-i{width:48px;height:48px;border-radius:12px;background:#fef2f2;border:1px solid #fee2e2;display:flex;align-items:center;justify-content:center;flex:none;color:#ef4444}
+.lxe .dl-t{flex:1;min-width:200px}.lxe .dl-t h4{margin:0;font-size:1rem;font-weight:800}.lxe .dl-t p{margin:2px 0 0;font-size:.86rem;color:#64748b;line-height:1.6}
+.lxe .lx-pdf{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border:0;border-radius:12px;cursor:pointer;color:#fff;font-weight:700;font-size:.95rem;background:linear-gradient(90deg,var(--brand),var(--brand2));box-shadow:0 8px 16px -8px rgba(13,148,136,.7);transition:transform .2s}
+.lxe .lx-pdf:hover{transform:translateY(-1px)}.lxe .lx-pdf:disabled{opacity:.7;cursor:wait;transform:none}
+.lxe .lx-pdf svg{width:18px;height:18px}
+.lxe .spin{animation:lxes 1s linear infinite}@keyframes lxes{to{transform:rotate(360deg)}}
+.lxe .sec{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 24px;margin:0 0 24px;box-shadow:0 1px 3px rgba(15,23,42,.05),0 12px 24px -18px rgba(15,23,42,.18);scroll-margin-top:84px}
+.lxe .sec-head{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.lxe .num{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 6px 12px -6px rgba(13,148,136,.7)}
+.lxe .sec-head h2{margin:0;font-size:1.35rem;font-weight:800;line-height:1.5;color:var(--ink)}
+.lxe .sec-lead{margin:10px 0 0;color:var(--mut);font-size:.98rem}
+.lxe .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;font-size:.86em;background:#f1f5f9;border:1px solid #e5e9f0;padding:1px 6px;border-radius:6px;color:#0f766e;white-space:nowrap;direction:ltr;unicode-bidi:isolate;display:inline-block;line-height:1.5}
+.lxe .ex{margin-top:22px;padding-top:20px;border-top:1px dashed var(--line)}
+.lxe .sec-head+.ex,.lxe .sec-lead+.ex{margin-top:18px;padding-top:0;border-top:0}
+.lxe .ex-t{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:.98rem;font-weight:700;color:var(--ink);line-height:1.6}
+.lxe .ex-t::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--brand2)}
+.lxe .ex-d{margin:0 0 10px;color:var(--mut);font-size:.94rem}
+.lxe .ex-t+.code{margin-top:10px}.lxe .ex-d+.code{margin-top:4px}
+.lxe .code{border-radius:12px;overflow:hidden;background:#0f172a;border:1px solid #1e293b;margin:0 0 4px}
+.lxe .code,.lxe .code *{direction:ltr;text-align:left}
+.lxe .code bdi{direction:rtl}
+.lxe .code-bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;background:#1e293b;color:#94a3b8;font:700 .7rem ui-monospace,monospace;letter-spacing:.12em}
+.lxe .cp{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;border:1px solid #475569;background:transparent;color:#cbd5e1;cursor:pointer;font:600 .76rem 'Tajawal',system-ui,sans-serif;transition:background .2s,color .2s}
+.lxe .cp svg{width:14px;height:14px}.lxe .cp::after{content:attr(data-label)}
+.lxe .cp:hover{background:#334155}.lxe .cp.ok{color:#34d399;border-color:#34d399}
+.lxe .code .pre{display:block;margin:0;padding:14px 16px;overflow-x:auto;white-space:pre;color:#e2e8f0;font:.88rem/1.75 ui-monospace,SFMono-Regular,Menlo,monospace}
+.lxe .code .pre code{background:none;color:inherit;padding:0;font:inherit}
+.lxe .tk{color:#7dd3fc;font-weight:600}.lxe .ts{color:#fcd34d}.lxe .tn{color:#f0abfc}.lxe .tc{color:#64748b;font-style:italic}
+.lxe .note{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin:14px 0 0;border-radius:12px;border:1px solid;border-inline-start-width:4px;font-size:.93rem;line-height:1.7}
+.lxe .note .ic{font-size:1.15rem;line-height:1.5;flex:none}.lxe .note p{margin:0!important;color:inherit!important;min-width:0;overflow-wrap:anywhere}
+.lxe .note .k{background:rgba(255,255,255,.7);color:inherit;border-color:rgba(0,0,0,.08)}
+.lxe .tip{background:#fffbeb;border-color:#fde68a;border-inline-start-color:#f59e0b;color:#92400e}
+.lxe .warn{background:#fef2f2;border-color:#fecaca;border-inline-start-color:#ef4444;color:#991b1b}
+.lxe .good{background:#ecfdf5;border-color:#a7f3d0;border-inline-start-color:#10b981;color:#065f46}
+.lxe .tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:12px 0 0;background:#fff}
+.lxe table{width:100%;min-width:560px;border-collapse:collapse}
+.lxe th{padding:11px 14px;background:#f1f5f9;color:#334155;font-weight:700;font-size:.88rem;border-bottom:1px solid var(--line);text-align:start}
+.lxe td{padding:11px 14px;border-bottom:1px solid #f1f5f9;color:var(--mut);font-size:.92rem;vertical-align:top;text-align:start}
+.lxe td:first-child{width:26%;font-weight:700;color:var(--ink)}
+.lxe tr:last-child td{border-bottom:0}.lxe tr:hover td{background:var(--soft)}
+.lxe .lst{margin:0 0 12px;padding-inline-start:22px;padding-inline-end:0;color:var(--mut);font-size:.94rem;list-style:disc}
+.lxe .lst li{margin:4px 0}.lxe .lst li::marker{color:var(--brand2)}
+.lxe .ex>.lst{margin-top:4px}.lxe .lst+.code{margin-top:4px}.lxe .code+.lst,.lxe .code+.note{margin-top:12px}
+.lxe .ti{color:#99f6e4}
+.lxe .rv{opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s}.lxe .rv.in{opacity:1;transform:none}
+.lxe .top{position:fixed;inset-inline-end:18px;bottom:18px;z-index:40;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;color:#fff;background:var(--brand);box-shadow:0 8px 16px -4px rgba(13,148,136,.55);display:flex;align-items:center;justify-content:center;padding:0;opacity:0;pointer-events:none;transition:opacity .25s,transform .2s}
+.lxe .top.show{opacity:1;pointer-events:auto}
+.lxe-toast{position:fixed;top:16px;right:16px;z-index:99999;max-width:320px;padding:12px 16px;border-radius:14px;border-inline-start:6px solid #5eead4;background:#0f766e;color:#fff;font:600 .9rem/1.5 'Tajawal',system-ui,sans-serif;direction:ltr;box-shadow:0 20px 25px -5px rgba(15,118,110,.35);opacity:0;transform:translateY(-16px);transition:all .3s}
+.lxe-toast.show{opacity:1;transform:none}.lxe-toast.err{background:#b91c1c}.lxe-toast small{display:block;font-weight:400;opacity:.9}
+.lxe a:focus-visible,.lxe button:focus-visible{outline:3px solid #5eead4;outline-offset:2px}
+.lxe img,.lxe svg{max-width:100%}
+.lxe .hero h1,.lxe .sec-head h2,.lxe .sec-lead,.lxe .ex-d{overflow-wrap:anywhere}
+.lxe .sec-head h2,.lxe .dl-t{min-width:0}
+@media(prefers-reduced-motion:reduce){.lxe *{transition:none!important;animation:none!important}.lxe .rv{opacity:1;transform:none}}
+.lxe.pdf-mode{width:760px;max-width:none;margin:0;padding:2px 2px 28px;background:#fff}
+.lxe.pdf-mode *{letter-spacing:normal!important;word-spacing:normal!important;box-shadow:none!important;backdrop-filter:none!important;transition:none!important;animation:none!important;transform:none!important}
+.lxe.pdf-mode .rv{opacity:1!important}
+.lxe.pdf-mode .sec{border:0;border-top:2px solid var(--line);border-radius:0;padding:22px 0 4px;margin:0}
+.lxe.pdf-mode .tw{overflow:visible}.lxe.pdf-mode table{min-width:0}
+.lxe.pdf-mode .code .pre{white-space:pre-wrap;overflow:visible}
+@media(max-width:640px){
+.lxe:not(.pdf-mode){font-size:15.5px}
+.lxe:not(.pdf-mode) .hero{padding:22px 18px;border-radius:18px}
+.lxe:not(.pdf-mode) .hero-in{flex-direction:column;gap:10px}
+.lxe:not(.pdf-mode) .hero-ic{font-size:2rem}
+.lxe:not(.pdf-mode) .hero h1{font-size:1.32rem;line-height:1.5}
+.lxe:not(.pdf-mode) .hero p{font-size:.95rem}
+.lxe:not(.pdf-mode) .nav a{padding:6px 11px;font-size:.78rem}
+.lxe:not(.pdf-mode) .dl{padding:14px;gap:12px}
+.lxe:not(.pdf-mode) .dl-t{flex:1 1 calc(100% - 64px)}
+.lxe:not(.pdf-mode) .lx-pdf{width:100%}
+.lxe:not(.pdf-mode) .sec{padding:18px 14px;border-radius:16px;margin-bottom:18px}
+.lxe:not(.pdf-mode) .sec-head{gap:10px;align-items:flex-start}
+.lxe:not(.pdf-mode) .sec-head h2{font-size:1.1rem}
+.lxe:not(.pdf-mode) .num{width:36px;height:36px;font-size:1rem;border-radius:10px}
+.lxe:not(.pdf-mode) .k{white-space:normal;overflow-wrap:anywhere;display:inline;line-height:1.9;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lxe:not(.pdf-mode) .note{padding:11px 12px;gap:10px;font-size:.9rem}
+.lxe:not(.pdf-mode) .code .pre{font-size:.78rem;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.lxe:not(.pdf-mode) .lst{padding-inline-start:18px}
+.lxe:not(.pdf-mode) .tw{border:0;background:none;overflow:visible}
+.lxe:not(.pdf-mode) table,.lxe:not(.pdf-mode) thead,.lxe:not(.pdf-mode) tbody,.lxe:not(.pdf-mode) tr,.lxe:not(.pdf-mode) td{display:block;width:100%!important;min-width:0}
+.lxe:not(.pdf-mode) thead{display:none}
+.lxe:not(.pdf-mode) tr{border:1px solid var(--line);border-radius:12px;background:#fff;margin:0 0 10px;overflow:hidden}
+.lxe:not(.pdf-mode) tr:hover td{background:none}
+.lxe:not(.pdf-mode) td{padding:9px 12px;border-bottom:1px dashed #e2e8f0!important}
+.lxe:not(.pdf-mode) tr td:last-child{border-bottom:0!important}
+.lxe:not(.pdf-mode) td:first-child{background:#f1f5f9!important;border-bottom:1px solid var(--line)!important}
+.lxe:not(.pdf-mode) td[data-label]:not(:first-child)::before{content:attr(data-label);display:block;margin-bottom:2px;font:700 .74rem 'Tajawal',system-ui,sans-serif;color:#0f766e}
+.lxe:not(.pdf-mode) .top{width:40px;height:40px;bottom:14px}
+}
+</style>
+
+<div class="lxe" dir="ltr" lang="en" data-lesson="dates-en">
+<div class="hero"><div class="hero-in"><span class="hero-ic">📅</span><div>
+<h1>Date Functions, NULL Handling, Set Operations, and Nested Queries in MySQL</h1>
+<p>A practical guide built on a mini store database: filtering and calculating with dates, handling NULL with IFNULL and COALESCE, stacking results with UNION, checking existence with EXISTS, and nested queries inside SELECT.</p>
+<div class="chips"><span>MySQL</span><span>6 topics</span><span>Copy-ready SQL code</span></div>
+</div></div></div>
+<div class="nav" data-pdf-ignore><div class="nav-s"><a href="#" data-t="s1">1 · Practice DB</a><a href="#" data-t="s2">2 · Dates</a><a href="#" data-t="s3">3 · NULL</a><a href="#" data-t="s4">4 · UNION</a><a href="#" data-t="s5">5 · EXISTS</a><a href="#" data-t="s6">6 · Subqueries</a></div><div class="bar"><i></i></div></div>
+<div class="dl" data-pdf-ignore>
+<div class="dl-i"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg></div>
+<div class="dl-t"><h4>Download the Lecture Summary</h4><p>A neatly formatted PDF, ready for review and printing offline</p></div>
+<button type="button" class="lx-pdf"><span class="pi"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg></span><span class="pl">Download Summary (PDF)</span></button>
+</div>
+<section class="sec rv" id="dates-en-s1"><div class="sec-head"><div class="num">1</div><h2>Practice Database Environment (Tables &amp; Sample Data)</h2></div><p class="sec-lead">A mini store database with 3 tables (<span class="k">customers</span>, <span class="k">orders</span>, <span class="k">suppliers</span>) to practice all the queries in this lesson.</p><div class="ex"><h3 class="ex-t">Creating the Tables</h3><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>-- 1. Customers table
+CREATE TABLE customers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    city VARCHAR(50),
+    phone VARCHAR(20) NULL,
+    backup_phone VARCHAR(20) NULL,
+    joined_at DATE NOT NULL
+);
+
+-- 2. Orders table
+CREATE TABLE orders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    total_amount DECIMAL(10, 2) NOT NULL,
+    discount DECIMAL(10, 2) NULL,
+    order_date DATE NOT NULL,
+    FOREIGN KEY (customer_id) REFERENCES customers(id)
+);
+
+-- 3. Suppliers table
+CREATE TABLE suppliers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    city VARCHAR(50)
+);</code></div></div></div><div class="ex"><h3 class="ex-t">Inserting the Sample Data</h3><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>INSERT INTO customers (full_name, city, phone, backup_phone, joined_at) VALUES
+('Ahmad Ali', 'Gaza', '0599111111', NULL, '2025-05-10'),
+('Sara Mahmoud', 'Ramallah', NULL, '0599222222', '2026-01-15'),
+('Khaled Hassan', 'Nablus', NULL, NULL, '2026-06-20'),
+('Mona Saeed', 'Gaza', '0599444444', '0599555555', '2026-11-01');
+
+INSERT INTO orders (customer_id, total_amount, discount, order_date) VALUES
+(1, 500.00, 50.00, '2026-02-15'),
+(1, 300.00, NULL,  '2026-11-20'),
+(2, 1200.00, 100.00, '2026-03-10'),
+(2, 250.00, NULL,  '2026-11-05'),
+(3, 800.00, 20.00, '2026-11-22');
+
+INSERT INTO suppliers (full_name, city) VALUES
+('Al-Noor Co.', 'Gaza'),
+('Ahmad Ali', 'Gaza'),
+('Al-Amal Est.', 'Hebron');</code></div></div></div></section>
+<section class="sec rv" id="dates-en-s2"><div class="sec-head"><div class="num">2</div><h2>Date Calculations &amp; Filtering</h2></div><div class="ex"><h3 class="ex-t">Filtering by Year and Quarter (YEAR &amp; QUARTER)</h3><p class="ex-d"><span class="k">QUARTER()</span> divides the year into 4 quarters (1 to 4). Pair it with <span class="k">YEAR()</span> so you do not pull the same quarter from different years.</p><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT * FROM orders
+WHERE YEAR(order_date) = 2026 AND QUARTER(order_date) = 1;</code></div></div></div><div class="ex"><h3 class="ex-t">Difference in Days (DATEDIFF)</h3><p class="ex-d">Subtracts the second date from the first (<span class="k">date1 - date2</span>) and returns the difference in days only, ignoring the time. Put the newer date first to get a positive number.</p><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT full_name, DATEDIFF(CURDATE(), joined_at) AS days_since_joined
+FROM customers;</code></div></div></div><div class="ex"><h3 class="ex-t">Adding &amp; Subtracting Time Intervals (DATE_ADD &amp; DATE_SUB)</h3><p class="ex-d">Move forward or backward in time using <span class="k">INTERVAL</span> with units such as <span class="k">HOUR</span>, <span class="k">DAY</span>, <span class="k">WEEK</span>, <span class="k">MONTH</span>, <span class="k">QUARTER</span>, <span class="k">YEAR</span>, or compound units like <span class="k">YEAR_MONTH</span>.</p><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>-- Orders placed within the last 7 days
+SELECT * FROM orders
+WHERE order_date &gt;= DATE_SUB(CURDATE(), INTERVAL 7 DAY);
+
+-- Warranty expiry: 30 days after the order date
+SELECT id, order_date, DATE_ADD(order_date, INTERVAL 30 DAY) AS warranty_end
+FROM orders;</code></div></div><ul class="lst"><li>Handles month ends and leap years automatically (adding 1 month to <span class="k">'2026-01-31'</span> returns <span class="k">'2026-02-28'</span>).</li><li>Adding hours or minutes to a <span class="k">DATE</span> column converts the result to <span class="k">DATETIME</span>.</li><li>Shorthand syntax is also allowed: <span class="k">CURDATE() - INTERVAL 7 DAY</span>.</li></ul></div><div class="ex"><h3 class="ex-t">Filtering Within a Date Range (BETWEEN)</h3><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT id, customer_id, total_amount, order_date
+FROM orders
+WHERE order_date BETWEEN '2026-11-01' AND '2026-11-30';</code></div></div><div class="note tip"><span class="ic">💡</span><p><span class="k">BETWEEN</span> includes both the start and end dates. With a <span class="k">DATETIME</span> column, <span class="k">'2026-11-30'</span> means midnight, so rows later that day are missed.</p></div><div class="note warn"><span class="ic">⚠️</span><p><strong>Index performance trap:</strong> wrapping a date column in a function like <span class="k">YEAR(order_date) = 2026</span> prevents MySQL from using an index on that column. The faster alternative is a direct range filter.</p></div><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>-- Slow: the function blocks the index
+SELECT * FROM orders WHERE YEAR(order_date) = 2026;
+
+-- Fast: a direct range can use the index
+SELECT * FROM orders
+WHERE order_date &gt;= '2026-01-01' AND order_date &lt; '2027-01-01';</code></div></div></div></section>
+<section class="sec rv" id="dates-en-s3"><div class="sec-head"><div class="num">3</div><h2>Handling NULL Values (IFNULL &amp; COALESCE)</h2></div><p class="sec-lead">In SQL, <span class="k">NULL</span> represents an unknown value, and any arithmetic operation involving <span class="k">NULL</span> evaluates to <span class="k">NULL</span>.</p><div class="ex"><h3 class="ex-t">IFNULL vs COALESCE</h3><div class="tw"><table class="cmp fmt"><thead><tr><th>Comparison</th><th><span class="k">IFNULL(a, b)</span></th><th><span class="k">COALESCE(a, b, c, ...)</span></th></tr></thead><tbody><tr><td>Number of arguments</td><td>Exactly 2 arguments</td><td>Unlimited arguments</td></tr><tr><td>Standard compliance</td><td>MySQL-specific</td><td>ANSI SQL standard (works across all DBMS)</td></tr><tr><td>How it works</td><td>Returns <span class="k">b</span> if <span class="k">a</span> is <span class="k">NULL</span></td><td>Returns the first non-<span class="k">NULL</span> value, left to right</td></tr></tbody></table></div></div><div class="ex"><h3 class="ex-t">IFNULL: Calculating the Net Amount</h3><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT id, total_amount, (total_amount - IFNULL(discount, 0)) AS net_amount
+FROM orders;</code></div></div></div><div class="ex"><h3 class="ex-t">COALESCE: Picking the First Available Phone</h3><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT full_name, COALESCE(phone, backup_phone, 'No Phone Available') AS contact
+FROM customers;</code></div></div></div><div class="ex"><h3 class="ex-t">Warning: Replacing Numbers With Text in COALESCE</h3><p class="ex-d">If you replace <span class="k">NULL</span> in a numeric column with a text string, the whole output column becomes a string, which causes three issues:</p><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>-- Becomes text: avoid
+SELECT COALESCE(price, 'Not Available') FROM products;
+
+-- Stays numeric: better
+SELECT COALESCE(price, 0) FROM products;</code></div></div><ul class="lst"><li><strong>Sorting (<span class="k">ORDER BY</span>):</strong> sorting becomes alphabetical instead of numerical (<span class="k">'100'</span> appears before <span class="k">'20'</span>).</li><li><strong>Arithmetic:</strong> using <span class="k">SUM</span> or addition on the resulting column can give inaccurate results, because text evaluates to zero in numeric conversion.</li><li><strong>Backend code:</strong> PHP, JavaScript or Python receive a String instead of an Int or Float.</li></ul><div class="note good"><span class="ic">✅</span><p><strong>Better alternative:</strong> replace <span class="k">NULL</span> with a number like <span class="k">0</span> inside the query, or leave it as <span class="k">NULL</span> and show a label like "Not Available" in the frontend UI.</p></div></div></section>
+<section class="sec rv" id="dates-en-s4"><div class="sec-head"><div class="num">4</div><h2>Combining Query Results (UNION &amp; UNION ALL)</h2></div><p class="sec-lead">Stacks the results of two or more <span class="k">SELECT</span> queries vertically, provided both queries have the same number of columns with compatible data types.</p><ul class="lst"><li><strong><span class="k">UNION</span>:</strong> combines results and removes duplicate rows (slower, because MySQL must sort and deduplicate the rows in memory).</li><li><strong><span class="k">UNION ALL</span>:</strong> combines all results and keeps duplicates (significantly faster, and the recommended default).</li></ul><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT full_name, city, 'Customer' AS role FROM customers
+UNION ALL
+SELECT full_name, city, 'Supplier' AS role FROM suppliers
+ORDER BY full_name ASC;</code></div></div><ul class="lst"><li>The final output takes its column names from the first <span class="k">SELECT</span> only.</li><li>A trailing <span class="k">ORDER BY</span> sorts the entire combined result set.</li></ul><div class="note tip"><span class="ic">💡</span><p><span class="k">Ahmad Ali</span> appears in both tables, but the two rows differ in the <span class="k">role</span> column, so even <span class="k">UNION</span> would keep both.</p></div></section>
+<section class="sec rv" id="dates-en-s5"><div class="sec-head"><div class="num">5</div><h2>Checking Existence (WHERE EXISTS &amp; WHERE NOT EXISTS)</h2></div><p class="sec-lead">Checks whether a subquery returns at least one row. It stops scanning at the first match (so it is very fast), and <span class="k">SELECT 1</span> is used by convention because the returned values do not matter.</p><div class="ex"><h3 class="ex-t">Customers Who Placed at Least One Order</h3><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.id, c.full_name
+FROM customers c
+WHERE EXISTS (
+    SELECT 1 FROM orders o WHERE o.customer_id = c.id
+);</code></div></div></div><div class="ex"><h3 class="ex-t">Customers Who Never Placed an Order (Anti-Join)</h3><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.id, c.full_name
+FROM customers c
+WHERE NOT EXISTS (
+    SELECT 1 FROM orders o WHERE o.customer_id = c.id
+);</code></div></div></div><div class="ex"><h3 class="ex-t">Why NOT EXISTS Is Safer Than NOT IN (The NULL Trap)</h3><ul class="lst"><li><strong>With <span class="k">NOT IN</span>:</strong> if the subquery returns even a single <span class="k">NULL</span> (e.g. <span class="k">4 NOT IN (1, 2, NULL)</span>), SQL evaluates <span class="k">4 != 1 AND 4 != 2 AND 4 != NULL</span>. Comparing any value to <span class="k">NULL</span> yields UNKNOWN, so the whole expression becomes UNKNOWN and the query returns 0 rows.</li><li><strong>With <span class="k">NOT EXISTS</span>:</strong> non-matching rows (including <span class="k">NULL</span>s) are safely ignored, so the result is always accurate.</li></ul><div class="note tip"><span class="ic">💡</span><p>If you must use <span class="k">NOT IN</span>, filter out nulls explicitly inside the subquery:</p></div><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.id, c.full_name
+FROM customers c
+WHERE c.id NOT IN (
+    SELECT customer_id FROM orders WHERE customer_id IS NOT NULL
+);</code></div></div></div></section>
+<section class="sec rv" id="dates-en-s6"><div class="sec-head"><div class="num">6</div><h2>Nested Queries Inside SELECT (Scalar Subquery)</h2></div><p class="sec-lead">Computes a single value and displays it as an extra column next to each row of the outer query.</p><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT
+    c.full_name,
+    (SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.id) AS orders_count,
+    IFNULL(
+        (SELECT SUM(o.total_amount) FROM orders o WHERE o.customer_id = c.id),
+    0) AS total_spent
+FROM customers c;</code></div></div><ul class="lst"><li><strong>Golden rule:</strong> a subquery inside <span class="k">SELECT</span> must return at most one value (1 row and 1 column); otherwise MySQL throws <span class="k">Subquery returns more than 1 row</span>.</li><li><strong>When no match exists:</strong> aggregates like <span class="k">SUM</span> return <span class="k">NULL</span> (so wrap them in <span class="k">IFNULL</span>), whereas <span class="k">COUNT(*)</span> returns <span class="k">0</span>.</li><li><strong>Performance:</strong> it runs as a correlated subquery once per outer row, which is fine for small-to-medium tables. For very large datasets, rewriting it with <span class="k">LEFT JOIN</span> and <span class="k">GROUP BY</span> is generally faster.</li></ul><div class="ex"><h3 class="ex-t">The LEFT JOIN Alternative</h3><div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.full_name,
+       COUNT(o.id) AS orders_count,
+       IFNULL(SUM(o.total_amount), 0) AS total_spent
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id, c.full_name;</code></div></div></div></section>
+<button type="button" class="top" data-pdf-ignore aria-label="Back to top"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg></button>
+</div>
+
+<script>
+(function(){
+var CFG={"sel": ".lxe[data-lesson=\"dates-en\"]", "idp": "dates-en-", "toastCls": "lxe-toast", "dir": "ltr", "lang": "en", "filename": "MySQL-Dates-NULL-Union-Subqueries-EN.pdf", "pdfTitle": "Date Functions, NULL Handling, Set Operations and Nested Queries in MySQL", "headerText": "Dates, NULL, UNION & Subqueries", "headerSub": "Lecture Summary", "t": {"prep": "Preparing… ", "page": "Page {n} of {p}", "ok": "PDF is ready! 📄", "okS": "Your lecture summary is downloading", "err": "Could not create the PDF", "errS": "Please try again, or use a desktop browser", "copy": "Copy", "copied": "Copied!", "cpT": "Copied! 🚀", "cpS": "The code is ready to paste", "cpErr": "Copy failed", "cpErrS": "Select the code and copy it manually"}},RTL=CFG.dir==='rtl';
+var LH='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',LP='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+var PW=210,PH=297,MX=12,TOP=16,BOT=15,CMM=PW-MX*2,CW=760,MPP=CMM/CW,PCPX=(PH-TOP-BOT)/MPP;
+var SPIN='<svg class="spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle opacity=".25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path opacity=".75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>';
+function toast(t,s,err){var el=document.createElement('div');el.className=CFG.toastCls+(err?' err':'');
+el.innerHTML='<div></div><small></small>';el.firstChild.textContent=t;el.lastChild.textContent=s||'';
+document.body.appendChild(el);requestAnimationFrame(function(){el.classList.add('show');});
+setTimeout(function(){el.classList.remove('show');setTimeout(function(){el.remove();},350);},2600);}
+function loadScript(src,ready){return new Promise(function(res,rej){if(ready())return res();
+var s=document.createElement('script'),t=setTimeout(function(){rej(new Error('timeout'));},20000);
+s.src=src;s.onload=function(){clearTimeout(t);res();};s.onerror=function(){clearTimeout(t);rej(new Error('load'));};document.head.appendChild(s);});}
+function tick(){return new Promise(function(r){requestAnimationFrame(function(){setTimeout(r,0);});});}
+function pickScale(w,h){var ua=navigator.userAgent,ios=/iP(hone|ad|od)/i.test(ua),mob=ios||/Android/i.test(ua)||innerWidth<768;
+var s=mob?2:3,A=ios?14e6:(mob?40e6:60e6),S=ios?16000:30000;while(s>1&&(w*s*h*s>A||h*s>S))s-=.25;return Math.max(s,1);}
+function getCands(clone){var base=clone.getBoundingClientRect().top,cand=[];
+[].slice.call(clone.querySelectorAll('.sec, .sec > .ex, .sec > .note, .sec > .tw')).forEach(function(el){
+if(el.classList.contains('sec')){cand.push(el.getBoundingClientRect().top-base);return;}
+var p=el.previousElementSibling;if(!p||p.classList.contains('sec-head')||p.classList.contains('sec-lead'))return;
+cand.push(el.getBoundingClientRect().top-base);});return cand.sort(function(a,b){return a-b;});}
+function computeBreaks(big,cands,sc){var ctx=big.getContext('2d'),W=big.width,Hc=big.height,P=PCPX*sc,band=Math.ceil(sc*1.5),
+c=cands.map(function(v){return Math.round(v*sc);}),br=[0],st=0;
+function blank(y){var d=ctx.getImageData(0,y,W,band).data;for(var i=0;i<d.length;i+=4)if(d[i]<235||d[i+1]<235||d[i+2]<235)return false;return true;}
+while(Hc-st>P+1){var lim=Math.floor(st+P-band),best=-1;
+for(var i=0;i<c.length;i++)if(c[i]>st+40*sc&&c[i]<=lim)best=c[i];
+var t=best<0?lim:best,y=t,min=st+P*.4;while(y>min&&!blank(y))y--;if(y<=min)y=t;br.push(y/sc);st=y;}
+br.push(Hc/sc);return br;}
+function strip(w,h,a,fa,ca,b,fb,cb,bDir){var c=document.createElement('canvas');c.width=Math.round(w*12);c.height=Math.round(h*12);
+var x=c.getContext('2d'),W=c.width,Hh=c.height;x.textBaseline='middle';
+x.font=fa;x.fillStyle=ca;x.direction=CFG.dir;x.textAlign=RTL?'right':'left';x.fillText(a,RTL?W-4:4,Hh/2);
+x.font=fb;x.fillStyle=cb;x.direction=bDir||CFG.dir;x.textAlign=RTL?'left':'right';x.fillText(b,RTL?4:W-4,Hh/2);
+var u=c.toDataURL('image/png');c.width=c.height=0;return u;}
+var KW='SELECT|FROM|WHERE|AND|OR|NOT|NULL|IS|IN|AS|ON|BY|ASC|DESC|ORDER|GROUP|LEFT|JOIN|UNION|ALL|EXISTS|BETWEEN|INTERVAL|YEAR|QUARTER|DAY|DATEDIFF|CURDATE|DATE_ADD|DATE_SUB|IFNULL|COALESCE|COUNT|SUM|CREATE|TABLE|INSERT|INTO|VALUES|PRIMARY|FOREIGN|KEY|REFERENCES|AUTO_INCREMENT|INT|VARCHAR|DECIMAL|DATE';
+var HL=new RegExp("(--[^\\n]*)|('[^'\\n]*')|(`[^`\\n]*`)|\\b(\\d+)\\b|\\b("+KW+")\\b","gi"),AR=/[\u0600-\u06FF]/;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function highlight(root){[].slice.call(root.querySelectorAll('.code .pre code')).forEach(function(c){
+if(c.getAttribute('data-hl'))return;c.setAttribute('data-hl','1');
+c.innerHTML=esc(c.textContent).replace(HL,function(m,cm,st,bt,nu,kw){
+if(cm){return '<span class="tc">--'+cm.slice(2).replace(/[\u0600-\u06FF](?:[\u0600-\u06FF\s\d]*[\u0600-\u06FF])?/g,function(a){return '<bdi dir="rtl">'+a+'</bdi>';})+'</span>';}
+if(st)return '<span class="ts">'+st+'</span>';if(bt)return '<span class="ti">'+bt+'</span>';
+if(nu)return '<span class="tn">'+nu+'</span>';return '<span class="tk">'+kw+'</span>';});});}
+function init(root){
+if(root.getAttribute('data-bound'))return;root.setAttribute('data-bound','1');root.setAttribute('dir',CFG.dir);
+highlight(root);
+[].slice.call(root.querySelectorAll('table')).forEach(function(t){var th=t.querySelectorAll('thead th');
+[].slice.call(t.querySelectorAll('tbody tr')).forEach(function(r){[].slice.call(r.children).forEach(function(td,k){if(th[k])td.setAttribute('data-label',th[k].textContent.trim());});});});
+var busy=false,bar=root.querySelector('.bar i'),topBtn=root.querySelector('.top'),chips=[].slice.call(root.querySelectorAll('.nav a')),navS=root.querySelector('.nav-s');
+async function pdfExport(btn){
+if(busy)return;busy=true;
+var pi=btn.querySelector('.pi'),pl=btn.querySelector('.pl'),oi=pi.innerHTML,ol=pl.textContent,timer=null,big=null;
+function prog(p){pl.textContent=CFG.t.prep+Math.round(p)+'%';}
+btn.disabled=true;pi.innerHTML=SPIN;prog(2);
+try{
+var job=(async function(){
+await tick();
+await loadScript(LH,function(){return !!window.html2canvas;});
+await loadScript(LP,function(){return !!(window.jspdf&&window.jspdf.jsPDF);});
+if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+prog(12);
+var font=getComputedStyle(root).fontFamily||'Arial, sans-serif';
+var clone=root.cloneNode(true);clone.removeAttribute('data-bound');clone.classList.add('pdf-mode');
+clone.setAttribute('dir',CFG.dir);clone.setAttribute('lang',CFG.lang);clone.style.direction=CFG.dir;
+clone.querySelectorAll('[data-pdf-ignore],button,script').forEach(function(e){e.remove();});
+var holder=document.createElement('div');holder.setAttribute('data-pdf-holder',CFG.idp);holder.setAttribute('aria-hidden','true');holder.setAttribute('dir',CFG.dir);
+holder.style.cssText='direction:'+CFG.dir+';position:fixed;left:-10000px;top:0;width:'+CW+'px;background:#fff;pointer-events:none;';
+holder.appendChild(clone);document.body.appendChild(holder);await tick();
+var H=Math.ceil(clone.getBoundingClientRect().height),scale=pickScale(CW,Math.ceil(H*1.25)),cands=[];
+prog(20);
+big=await html2canvas(clone,{scale:scale,width:CW,windowWidth:CW,windowHeight:Math.ceil(H*1.5)+400,scrollX:0,scrollY:0,useCORS:true,backgroundColor:'#fff',logging:false,onclone:function(d,el){cands=getCands(el);}});
+prog(60);
+var sc=big.width/CW,br=computeBreaks(big,cands,sc);
+var pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+pdf.setProperties({title:CFG.pdfTitle,subject:CFG.pdfTitle,creator:location.hostname});
+var pages=br.length-1;
+var hdr=strip(CMM,7,CFG.headerText,'700 38px '+font,'#0f766e',CFG.headerSub,'500 34px '+font,'#94a3b8');
+for(var i=0;i<pages;i++){
+if(i)pdf.addPage();
+var b0=br[i],b1=br[i+1],sy=Math.round(b0*sc),sh=Math.max(1,Math.min(big.height-sy,Math.round(b1*sc)-sy));
+var sl=document.createElement('canvas');sl.width=big.width;sl.height=sh;
+var cx=sl.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,sl.width,sl.height);cx.drawImage(big,0,sy,big.width,sh,0,0,big.width,sh);
+var img=sl.toDataURL('image/jpeg',.93);sl.width=sl.height=0;
+pdf.addImage(img,'JPEG',MX,TOP,CMM,(sh/sc)*MPP,undefined,'FAST');
+pdf.setFillColor(13,148,136);pdf.rect(0,0,PW,2.4,'F');pdf.setFillColor(52,211,153);pdf.rect(RTL?PW-70:0,0,70,2.4,'F');
+pdf.setDrawColor(226,232,240);pdf.setLineWidth(.3);
+if(i){pdf.addImage(hdr,'PNG',MX,5,CMM,7);pdf.line(MX,13,PW-MX,13);}
+var ftr=strip(CMM,7,CFG.t.page.replace('{n}',i+1).replace('{p}',pages),'500 34px '+font,'#64748b',location.hostname,'500 34px '+font,'#64748b','ltr');
+pdf.line(MX,PH-12,PW-MX,PH-12);pdf.addImage(ftr,'PNG',MX,PH-11,CMM,7);
+prog(60+((i+1)/pages)*35);await tick();}
+big.width=big.height=0;big=null;prog(98);await tick();pdf.save(CFG.filename);
+})();
+var to=new Promise(function(_,rej){timer=setTimeout(function(){rej(new Error('PDF export timeout'));},120000);});
+job.catch(function(){});
+await Promise.race([job,to]);toast(CFG.t.ok,CFG.t.okS);
+}catch(e){console.error(e);toast(CFG.t.err,CFG.t.errS,true);}
+finally{clearTimeout(timer);if(big)big.width=big.height=0;
+document.querySelectorAll('[data-pdf-holder="'+CFG.idp+'"]').forEach(function(el){el.remove();});
+busy=false;btn.disabled=false;pi.innerHTML=oi;pl.textContent=ol;}
+}
+function copyText(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);
+return new Promise(function(res,rej){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();
+try{document.execCommand('copy')?res():rej();}catch(e){rej(e);}a.remove();});}
+root.addEventListener('click',function(e){
+var cp=e.target.closest('.cp');
+if(cp){copyText(cp.closest('.code').querySelector('code').innerText.trim()).then(function(){
+cp.dataset.label=CFG.t.copied;cp.classList.add('ok');toast(CFG.t.cpT,CFG.t.cpS);
+setTimeout(function(){cp.dataset.label=CFG.t.copy;cp.classList.remove('ok');},1800);
+}).catch(function(){toast(CFG.t.cpErr,CFG.t.cpErrS,true);});return;}
+var pb=e.target.closest('.lx-pdf');if(pb){pdfExport(pb);return;}
+var a=e.target.closest('.nav a');
+if(a){e.preventDefault();var t=root.querySelector('#'+CFG.idp+a.getAttribute('data-t'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return;}
+if(e.target.closest('.top'))root.scrollIntoView({behavior:'smooth',block:'start'});});
+function onScroll(){var r=root.getBoundingClientRect(),tot=r.height-innerHeight;
+bar.style.width=Math.max(0,Math.min(1,tot>0?-r.top/tot:0))*100+'%';topBtn.classList.toggle('show',-r.top>700&&r.bottom>200);}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+var rv=[].slice.call(root.querySelectorAll('.rv'));
+if('IntersectionObserver' in window){
+var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});},{threshold:.02});
+rv.forEach(function(el){io.observe(el);});
+var io2=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;
+var id=en.target.closest('.sec').id.replace(CFG.idp,'');
+chips.forEach(function(c){var on=c.getAttribute('data-t')===id;c.classList.toggle('on',on);
+if(on){var cr=c.getBoundingClientRect(),nr=navS.getBoundingClientRect();navS.scrollBy({left:(cr.left+cr.width/2)-(nr.left+nr.width/2),behavior:'smooth'});}});});},{rootMargin:'-90px 0px -65% 0px'});
+[].slice.call(root.querySelectorAll('.sec-head')).forEach(function(h){io2.observe(h);});
+}else rv.forEach(function(el){el.classList.add('in');});
+}
+[].slice.call(document.querySelectorAll(CFG.sel)).forEach(init);
+})();
+</script>
+</code>
+<!--en-end-->
+      </div>
+    </section>
+    </article>
+    <a href="/" class="inline-block mt-10 text-brand font-bold underline" data-ar="العودة إلى كل الدروس" data-en="Back to all lessons">العودة إلى كل الدروس</a>
+  </main>
+  <script type="application/json" id="post-meta">{"slug":"lesson-11","hasEn":true,"default":"ar","site":{"ar":"دفتر الدروس","en":"Lessons Notebook"},"ar":{"title":"دوال التاريخ و NULL و UNION و EXISTS والاستعلامات المتداخلة في MySQL","description":"تعلّم كيف تصفّي وتحسب بالتواريخ (YEAR و QUARTER و DATEDIFF و DATE_ADD)، وتتعامل مع القيم الفارغة بـ IFNULL و COALESCE، وتدمج النتائج بـ UNION، وتتحقق من الوجود بـ EXISTS، وتكتب استعلامات متداخلة داخل SELECT، مع أكواد SQL جاهزة للنسخ على قاعدة بيانات متجر صغير."},"en":{"title":"MySQL Date Functions, NULL Handling, UNION, EXISTS & Subqueries","description":"Learn how to filter and calculate with dates (YEAR, QUARTER, DATEDIFF, DATE_ADD), handle NULL with IFNULL and COALESCE, combine results with UNION, check existence with EXISTS, and write nested queries inside SELECT, with copy-ready SQL on a mini store database."}}</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="/assets/post.js"></script>
+</body>
+</html>
