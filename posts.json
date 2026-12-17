@@ -1,5 +1,21 @@
 [
   {
+    "id": "lesson-12",
+    "title": "شرح JOIN والضرب الديكارتي والاستعلامات المتداخلة في MySQL",
+    "excerpt": "ملخص عملي شامل لشرح أوامر JOIN في MySQL، والضرب الديكارتي (Cross Product) وتضاعف السجلات، والفرق بين JOIN والاستعلام المتداخل (Nested Query) مع بيانات وأكواد SQL جاهزة للتطبيق على جداول قاعدة بيانات العيادة (patients وblood_types وdiseases وpatient_diseases).",
+    "title_en": "MySQL JOINs, Cross Product, and Nested Queries Explained",
+    "excerpt_en": "A practical summary covering MySQL JOIN types, Cartesian product (Cross Join) and row multiplication, and the differences between JOINs and nested queries (subqueries), complete with sample data and ready-to-run SQL queries on clinic database tables (patients, blood_types, diseases, and patient_dise",
+    "langs": [
+      "ar",
+      "en"
+    ],
+    "url": "/posts/lesson-12.html",
+    "category": "",
+    "tags": [],
+    "date": "2026-12-17",
+    "readMinutes": 14
+  },
+  {
     "id": "lesson-11",
     "title": "دوال التاريخ و NULL و UNION و EXISTS والاستعلامات المتداخلة في MySQL",
     "excerpt": "تعلّم كيف تصفّي وتحسب بالتواريخ (YEAR و QUARTER و DATEDIFF و DATE_ADD)، وتتعامل مع القيم الفارغة بـ IFNULL و COALESCE، وتدمج النتائج بـ UNION، وتتحقق من الوجود بـ EXISTS، وتكتب استعلامات متداخلة داخل SELECT، مع أكواد SQL جاهزة للنسخ على قاعدة بيانات متجر صغير.",
