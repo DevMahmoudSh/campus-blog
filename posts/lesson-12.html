@@ -164,7 +164,7 @@
 .lxa.pdf-mode *{letter-spacing:normal!important;word-spacing:normal!important;word-break:normal!important;overflow-wrap:normal!important;box-shadow:none!important;backdrop-filter:none!important;transition:none!important;animation:none!important;transform:none!important}
 .lxa.pdf-mode .rv{opacity:1!important}
 .lxa.pdf-mode .sec{border:0;border-top:2px solid var(--line);border-radius:0;padding:22px 0 4px;margin:0}
-.lxa.pdf-mode .tw{overflow:visible}.lxa.pdf-mode table{min-width:0}
+.lxa.pdf-mode .tw{overflow:visible}.lxa.pdf-mode table{min-width:0}.lxa.pdf-mode .tw.rs{display:block;width:auto;min-width:260px;max-width:420px}.lxa.pdf-mode table.res{width:100%;table-layout:auto}
 .lxa.pdf-mode .code .pre{white-space:pre-wrap;overflow:visible}
 
 /* ---------- Force RTL (beats any theme CSS) ---------- */
@@ -210,7 +210,7 @@
 .lxa:not(.pdf-mode) .hero-ic{font-size:2rem}
 .lxa:not(.pdf-mode) .hero h1{font-size:1.32rem;line-height:1.5}
 .lxa:not(.pdf-mode) .hero p{font-size:.95rem}
-.lxa:not(.pdf-mode) .nav{margin-left:-2px;margin-right:-2px}
+.lxa:not(.pdf-mode) .nav{margin-left:0;margin-right:0;max-width:100%}
 .lxa:not(.pdf-mode) .nav a{padding:6px 11px;font-size:.78rem}
 .lxa:not(.pdf-mode) .dl{padding:14px;gap:12px}
 .lxa:not(.pdf-mode) .dl-t{min-width:0;flex:1 1 calc(100% - 64px)}
@@ -218,7 +218,7 @@
 .lxa:not(.pdf-mode) .sec-head{gap:10px;align-items:flex-start}
 .lxa:not(.pdf-mode) .sec-head h2{font-size:1.1rem}
 .lxa:not(.pdf-mode) .num{width:36px;height:36px;font-size:1rem;border-radius:10px}
-.lxa:not(.pdf-mode) .k{white-space:normal;overflow-wrap:anywhere;display:inline;line-height:1.9;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lxa:not(.pdf-mode) .k{white-space:normal;overflow-wrap:anywhere;display:inline;line-height:inherit;padding:0 4px;font-size:.82em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .lxa:not(.pdf-mode) .note{padding:11px 12px;gap:10px;font-size:.9rem}
 .lxa:not(.pdf-mode) .code .pre{font-size:.78rem;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .lxa:not(.pdf-mode) .lst{padding-right:18px}
@@ -242,8 +242,9 @@
 }
 
 /* ---------- Result tables ---------- */
-.lxa .tw.rs{display:inline-block;max-width:100%;vertical-align:top}
-.lxa table.res{direction:ltr;width:auto;min-width:min(100%,340px)}
+.lxa .tw.rs{display:block;direction:ltr;width:-moz-fit-content;width:fit-content;max-width:100%;min-width:260px}
+.lxa .tw.rs,.lxa .tw.rs *{direction:ltr!important}
+.lxa table.res{width:auto;min-width:260px;border-collapse:collapse}
 .lxa table.res th,.lxa table.res td{direction:ltr;text-align:left;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.84rem;padding:8px 14px}
 .lxa table.res th{color:#0f766e;white-space:nowrap}
 .lxa table.res td:first-child{width:auto;font:400 .84rem ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mut);text-align:left}
@@ -259,6 +260,30 @@
 .lxa:not(.pdf-mode) table.res th{background:#f1f5f9!important}
 .lxa:not(.pdf-mode) table.res td::before{display:none!important}
 .lxa:not(.pdf-mode) table.res tr:last-child td{border-bottom:0!important}
+}
+
+/* ---------- Responsive polish (v3) ---------- */
+.lxa{max-width:100%;overflow-wrap:break-word}
+.lxa .hero-in>div,.lxa .dl-t,.lxa .sec-head h2,.lxa .ex,.lxa .note p{min-width:0}
+@media(max-width:640px){
+.lxa:not(.pdf-mode) .sec-lead,.lxa:not(.pdf-mode) .ex-d,.lxa:not(.pdf-mode) .note p{line-height:1.95}
+.lxa:not(.pdf-mode) .ex-t{font-size:1rem;line-height:1.6}
+.lxa:not(.pdf-mode) .chips{gap:6px}
+.lxa:not(.pdf-mode) .chips span{font-size:.76rem;padding:4px 10px}
+.lxa:not(.pdf-mode) .lx-pdf{width:100%;justify-content:center}
+.lxa:not(.pdf-mode) .nav-s{padding-left:2px;padding-right:2px;-webkit-overflow-scrolling:touch}
+}
+@media(max-width:480px){
+.lxa:not(.pdf-mode) .sec{padding:16px 12px}
+.lxa:not(.pdf-mode) .hero{padding:20px 14px}
+.lxa:not(.pdf-mode) .code-bar{padding:6px 10px}
+.lxa:not(.pdf-mode) .code .pre{padding:10px}
+}
+@media(max-width:360px){
+.lxa:not(.pdf-mode){font-size:15px}
+.lxa:not(.pdf-mode) .hero h1{font-size:1.12rem}
+.lxa:not(.pdf-mode) .sec-head h2{font-size:1.02rem}
+.lxa:not(.pdf-mode) .num{width:32px;height:32px}
 }
 </style>
 
@@ -791,7 +816,7 @@ for(var j=0;j<rows.length;j++){var td=rows[j].children;for(var k=0;k<td.length;k
 .lxe.pdf-mode *{letter-spacing:normal!important;word-spacing:normal!important;box-shadow:none!important;backdrop-filter:none!important;transition:none!important;animation:none!important;transform:none!important}
 .lxe.pdf-mode .rv{opacity:1!important}
 .lxe.pdf-mode .sec{border:0;border-top:2px solid var(--line);border-radius:0;padding:22px 0 4px;margin:0}
-.lxe.pdf-mode .tw{overflow:visible}.lxe.pdf-mode table{min-width:0}
+.lxe.pdf-mode .tw{overflow:visible}.lxe.pdf-mode table{min-width:0}.lxe.pdf-mode .tw.rs{display:block;width:auto;min-width:260px;max-width:420px}.lxe.pdf-mode table.res{width:100%;table-layout:auto}
 .lxe.pdf-mode .code .pre{white-space:pre-wrap;overflow:visible}
 
 /* ---------- Force LTR (beats any RTL theme CSS) ---------- */
@@ -834,7 +859,7 @@ for(var j=0;j<rows.length;j++){var td=rows[j].children;for(var k=0;k<td.length;k
 .lxe:not(.pdf-mode) .hero-ic{font-size:2rem}
 .lxe:not(.pdf-mode) .hero h1{font-size:1.32rem;line-height:1.5}
 .lxe:not(.pdf-mode) .hero p{font-size:.95rem}
-.lxe:not(.pdf-mode) .nav{margin-left:-2px;margin-right:-2px}
+.lxe:not(.pdf-mode) .nav{margin-left:0;margin-right:0;max-width:100%}
 .lxe:not(.pdf-mode) .nav a{padding:6px 11px;font-size:.78rem}
 .lxe:not(.pdf-mode) .dl{padding:14px;gap:12px}
 .lxe:not(.pdf-mode) .dl-t{min-width:0;flex:1 1 calc(100% - 64px)}
@@ -842,7 +867,7 @@ for(var j=0;j<rows.length;j++){var td=rows[j].children;for(var k=0;k<td.length;k
 .lxe:not(.pdf-mode) .sec-head{gap:10px;align-items:flex-start}
 .lxe:not(.pdf-mode) .sec-head h2{font-size:1.1rem}
 .lxe:not(.pdf-mode) .num{width:36px;height:36px;font-size:1rem;border-radius:10px}
-.lxe:not(.pdf-mode) .k{white-space:normal;overflow-wrap:anywhere;display:inline;line-height:1.9;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lxe:not(.pdf-mode) .k{white-space:normal;overflow-wrap:anywhere;display:inline;line-height:inherit;padding:0 4px;font-size:.82em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .lxe:not(.pdf-mode) .note{padding:11px 12px;gap:10px;font-size:.9rem}
 .lxe:not(.pdf-mode) .code .pre{font-size:.78rem;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .lxe:not(.pdf-mode) .lst{padding-left:18px}
@@ -866,8 +891,9 @@ for(var j=0;j<rows.length;j++){var td=rows[j].children;for(var k=0;k<td.length;k
 }
 
 /* ---------- Result tables ---------- */
-.lxe .tw.rs{display:inline-block;max-width:100%;vertical-align:top}
-.lxe table.res{direction:ltr;width:auto;min-width:min(100%,340px)}
+.lxe .tw.rs{display:block;direction:ltr;width:-moz-fit-content;width:fit-content;max-width:100%;min-width:260px}
+.lxe .tw.rs,.lxe .tw.rs *{direction:ltr!important}
+.lxe table.res{width:auto;min-width:260px;border-collapse:collapse}
 .lxe table.res th,.lxe table.res td{direction:ltr;text-align:left;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.84rem;padding:8px 14px}
 .lxe table.res th{color:#0f766e;white-space:nowrap}
 .lxe table.res td:first-child{width:auto;font:400 .84rem ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mut);text-align:left}
@@ -883,6 +909,30 @@ for(var j=0;j<rows.length;j++){var td=rows[j].children;for(var k=0;k<td.length;k
 .lxe:not(.pdf-mode) table.res th{background:#f1f5f9!important}
 .lxe:not(.pdf-mode) table.res td::before{display:none!important}
 .lxe:not(.pdf-mode) table.res tr:last-child td{border-bottom:0!important}
+}
+
+/* ---------- Responsive polish (v3) ---------- */
+.lxe{max-width:100%;overflow-wrap:break-word}
+.lxe .hero-in>div,.lxe .dl-t,.lxe .sec-head h2,.lxe .ex,.lxe .note p{min-width:0}
+@media(max-width:640px){
+.lxe:not(.pdf-mode) .sec-lead,.lxe:not(.pdf-mode) .ex-d,.lxe:not(.pdf-mode) .note p{line-height:1.95}
+.lxe:not(.pdf-mode) .ex-t{font-size:1rem;line-height:1.6}
+.lxe:not(.pdf-mode) .chips{gap:6px}
+.lxe:not(.pdf-mode) .chips span{font-size:.76rem;padding:4px 10px}
+.lxe:not(.pdf-mode) .lx-pdf{width:100%;justify-content:center}
+.lxe:not(.pdf-mode) .nav-s{padding-left:2px;padding-right:2px;-webkit-overflow-scrolling:touch}
+}
+@media(max-width:480px){
+.lxe:not(.pdf-mode) .sec{padding:16px 12px}
+.lxe:not(.pdf-mode) .hero{padding:20px 14px}
+.lxe:not(.pdf-mode) .code-bar{padding:6px 10px}
+.lxe:not(.pdf-mode) .code .pre{padding:10px}
+}
+@media(max-width:360px){
+.lxe:not(.pdf-mode){font-size:15px}
+.lxe:not(.pdf-mode) .hero h1{font-size:1.12rem}
+.lxe:not(.pdf-mode) .sec-head h2{font-size:1.02rem}
+.lxe:not(.pdf-mode) .num{width:32px;height:32px}
 }
 </style>
 
