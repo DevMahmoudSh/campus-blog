@@ -1,5 +1,21 @@
 [
   {
+    "id": "lesson-13",
+    "title": "حسابات التاريخ والقيم الفارغة ودمج الاستعلامات والتحقق من الوجود في MySQL",
+    "excerpt": "درس عملي يشرح حسابات التاريخ في MySQL مثل DATEDIFF و DATE_ADD و BETWEEN وفخ الفهارس، والتعامل مع القيم الفارغة بـ IFNULL و COALESCE، ودمج النتائج بـ UNION و UNION ALL، والتحقق من الوجود بـ EXISTS و NOT EXISTS وفخ NOT IN، ثم الاستعلام الفرعي داخل SELECT، مع أمثلة SQL جاهزة للنسخ وملخص P",
+    "title_en": "Date Calculations, NULL Handling, UNION, EXISTS and Subqueries in MySQL",
+    "excerpt_en": "A hands-on lesson for on MySQL date calculations such as DATEDIFF, DATE_ADD and BETWEEN, and the index trap. It covers handling empty values with IFNULL and COALESCE, combining results with UNION and UNION ALL, and checking existence with EXISTS and NOT EXISTS, including the NOT IN",
+    "langs": [
+      "ar",
+      "en"
+    ],
+    "url": "/posts/lesson-13.html",
+    "category": "",
+    "tags": [],
+    "date": "2026-12-18",
+    "readMinutes": 13
+  },
+  {
     "id": "lesson-12",
     "title": "شرح JOIN والضرب الديكارتي والاستعلامات المتداخلة في MySQL",
     "excerpt": "ملخص عملي شامل لشرح أوامر JOIN في MySQL، والضرب الديكارتي (Cross Product) وتضاعف السجلات، والفرق بين JOIN والاستعلام المتداخل (Nested Query) مع بيانات وأكواد SQL جاهزة للتطبيق على جداول قاعدة بيانات العيادة (patients وblood_types وdiseases وpatient_diseases).",
