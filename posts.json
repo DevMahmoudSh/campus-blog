@@ -1,5 +1,21 @@
 [
   {
+    "id": "lesson-14",
+    "title": "الربط الطبيعي والربط الذاتي والربط مع التجميع في MySQL",
+    "excerpt": "شرح مبسط لـ NATURAL JOIN ومخاطره مقارنة بـ USING و ON، والربط الذاتي SELF JOIN وأهمية شرط المعرّف، ثم الربط مع GROUP BY و HAVING والفخاخ الشائعة، مع نتائج جاهزة على جداول المتجر لطلبة الجامعات.",
+    "title_en": "NATURAL JOIN, SELF JOIN and JOIN With GROUP BY in MySQL",
+    "excerpt_en": "A Lesson Of NATURAL JOIN and its risks compared with USING and ON, the SELF JOIN and why the id condition matters, then joining with GROUP BY and HAVING and the common traps, with ready results on the store tables.",
+    "langs": [
+      "ar",
+      "en"
+    ],
+    "url": "/posts/lesson-14.html",
+    "category": "",
+    "tags": [],
+    "date": "2026-12-19",
+    "readMinutes": 12
+  },
+  {
     "id": "lesson-13",
     "title": "الربط متعدد الجداول وفرق ON و WHERE ومعاملات ANY و ALL في MySQL",
     "excerpt": "درس عملي يشرح الربط متعدد الجداول وكيفية اختيار جدول البداية، والفرق بين وضع الشرط في ON أو WHERE مع LEFT JOIN، واختصار الربط بـ USING، ومعاملات المقارنة الفرعية ANY و SOME و ALL، والاستعلام داخل SELECT بنوعيه المرتبط وغير المرتبط، ثم المقارنة الثنائية مع الربط الذاتي، بأمثلة SQL جاهزة",
