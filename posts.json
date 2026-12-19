@@ -1,5 +1,21 @@
 [
   {
+    "id": "lesson-15",
+    "title": "دوال MySQL الأساسية للنصوص والتجميع والتعامل مع القيم الفارغة",
+    "excerpt": "ملخص تطبيقي يشرح دوال الدمج CONCAT و CONCAT_WS و GROUP_CONCAT، ودوال النصوص والتاريخ والشروط، وفخاخ القيم الفارغة والتكرار في دوال التجميع مع الربط، وقواعد الأسماء المستعارة، مع بيانات تجريبية وأكواد جاهزة للنسخ.",
+    "title_en": "Essential MySQL Functions: Strings, Aggregation and NULL Handling",
+    "excerpt_en": "A practical guide to CONCAT, CONCAT_WS and GROUP_CONCAT, the string, date and condition functions, the NULL and duplication traps in aggregate functions with JOIN, and the rules for aliases, with sample data and copy-ready SQL.",
+    "langs": [
+      "ar",
+      "en"
+    ],
+    "url": "/posts/lesson-15.html",
+    "category": "",
+    "tags": [],
+    "date": "2026-12-19",
+    "readMinutes": 15
+  },
+  {
     "id": "lesson-14",
     "title": "الربط الطبيعي والربط الذاتي والربط مع التجميع في MySQL",
     "excerpt": "شرح مبسط لـ NATURAL JOIN ومخاطره مقارنة بـ USING و ON، والربط الذاتي SELF JOIN وأهمية شرط المعرّف، ثم الربط مع GROUP BY و HAVING والفخاخ الشائعة، مع نتائج جاهزة على جداول المتجر لطلبة الجامعات.",
