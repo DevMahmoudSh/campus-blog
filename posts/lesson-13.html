@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>حسابات التاريخ والقيم الفارغة ودمج الاستعلامات والتحقق من الوجود في MySQL | دفتر الدروس</title>
-  <meta name="description" content="درس عملي يشرح حسابات التاريخ في MySQL مثل DATEDIFF و DATE_ADD و BETWEEN وفخ الفهارس، والتعامل مع القيم الفارغة بـ IFNULL و COALESCE، ودمج النتائج بـ UNION و UNION ALL، والتحقق من الوجود بـ EXISTS و NOT EXISTS وفخ NOT IN، ثم الاستعلام الفرعي داخل SELECT، مع أمثلة SQL جاهزة للنسخ وملخص P">
-  <meta property="og:title" content="حسابات التاريخ والقيم الفارغة ودمج الاستعلامات والتحقق من الوجود في MySQL">
-  <meta property="og:description" content="درس عملي يشرح حسابات التاريخ في MySQL مثل DATEDIFF و DATE_ADD و BETWEEN وفخ الفهارس، والتعامل مع القيم الفارغة بـ IFNULL و COALESCE، ودمج النتائج بـ UNION و UNION ALL، والتحقق من الوجود بـ EXISTS و NOT EXISTS وفخ NOT IN، ثم الاستعلام الفرعي داخل SELECT، مع أمثلة SQL جاهزة للنسخ وملخص P">
+  <title>الربط متعدد الجداول وفرق ON و WHERE ومعاملات ANY و ALL في MySQL | دفتر الدروس</title>
+  <meta name="description" content="درس عملي يشرح الربط متعدد الجداول وكيفية اختيار جدول البداية، والفرق بين وضع الشرط في ON أو WHERE مع LEFT JOIN، واختصار الربط بـ USING، ومعاملات المقارنة الفرعية ANY و SOME و ALL، والاستعلام داخل SELECT بنوعيه المرتبط وغير المرتبط، ثم المقارنة الثنائية مع الربط الذاتي، بأمثلة SQL جاهزة">
+  <meta property="og:title" content="الربط متعدد الجداول وفرق ON و WHERE ومعاملات ANY و ALL في MySQL">
+  <meta property="og:description" content="درس عملي يشرح الربط متعدد الجداول وكيفية اختيار جدول البداية، والفرق بين وضع الشرط في ON أو WHERE مع LEFT JOIN، واختصار الربط بـ USING، ومعاملات المقارنة الفرعية ANY و SOME و ALL، والاستعلام داخل SELECT بنوعيه المرتبط وغير المرتبط، ثم المقارنة الثنائية مع الربط الذاتي، بأمثلة SQL جاهزة">
   <script>try{if(localStorage.getItem('lang')==='en'){var h=document.documentElement;h.lang='en';h.dir='ltr'}}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,18 +50,18 @@
   <main class="max-w-3xl mx-auto px-4 py-8">
     <article>
     <section id="lang-ar" lang="ar" dir="rtl">
-      <h1 class="heading font-extrabold text-3xl leading-snug">حسابات التاريخ والقيم الفارغة ودمج الاستعلامات والتحقق من الوجود في MySQL</h1>
+      <h1 class="heading font-extrabold text-3xl leading-snug">الربط متعدد الجداول وفرق ON و WHERE ومعاملات ANY و ALL في MySQL</h1>
       <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-ink/60">
         
         <time datetime="2026-12-18">18 ديسمبر 2026</time>
-        <span>قراءة 13 د</span>
+        <span>قراءة 14 د</span>
         <span class="views inline-flex items-center gap-1.5 rounded-full bg-white border border-rule px-2.5 py-0.5" hidden><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b class="views-num text-ink"></b><span>مشاهدة</span></span>
       </p>
       <div class="article mt-6">
 <!--ar-start-->
 <code><style>
 @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
-/* ============ Arabic lesson (RTL) — Dates, NULL, UNION, EXISTS, Scalar Subquery — scoped to .lxa ============ */
+/* ============ Arabic lesson (RTL) — Multi-Table JOIN, ON vs WHERE, USING, ANY/ALL, Tuple Comparison — scoped to .lxa ============ */
 .lxa{font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;--ink:#0f172a;--mut:#475569;--line:#e2e8f0;--soft:#f8fafc;--brand:#0d9488;--brand2:#14b8a6;max-width:860px;margin:0 auto;color:var(--ink);line-height:1.8;font-size:16.5px;direction:rtl;text-align:right}
 .lxa *{box-sizing:border-box}
 .lxa h1,.lxa h2,.lxa h3,.lxa h4,.lxa p,.lxa li,.lxa td,.lxa th,.lxa a,.lxa button,.lxa small{font-family:'Tajawal',system-ui,sans-serif}
@@ -292,16 +292,16 @@
 .lxa.pdf-mode td .k{padding:0 4px!important}
 </style>
 
-<div class="lxa" dir="rtl" lang="ar" data-lesson="dnu-ar">
+<div class="lxa" dir="rtl" lang="ar" data-lesson="msj-ar">
 
-<div class="hero"><div class="hero-in"><span class="hero-ic">🗓️</span><div>
-<h1>حسابات التاريخ والقيم الفارغة ودمج الاستعلامات والتحقق من الوجود في MySQL</h1>
-<p>شرح مبسط لحسابات التاريخ والتصفية بنطاق زمني وفخ الفهارس، والتعامل مع القيم الفارغة بـ <span class="k">IFNULL</span> و <span class="k">COALESCE</span>، ودمج النتائج بـ <span class="k">UNION</span> و <span class="k">UNION ALL</span>، والتحقق من الوجود بـ <span class="k">EXISTS</span>، والاستعلام الفرعي داخل <span class="k">SELECT</span>.</p>
-<div class="chips"><span>MySQL</span><span>5 محاور</span><span>أكواد SQL جاهزة للنسخ</span></div>
+<div class="hero"><div class="hero-in"><span class="hero-ic">🧩</span><div>
+<h1>الربط متعدد الجداول وفرق ON و WHERE ومعاملات ANY و ALL في MySQL</h1>
+<p>شرح مبسط للربط متعدد الجداول واختيار جدول البداية، والفرق بين وضع الشرط في <span class="k">ON</span> أو <span class="k">WHERE</span> مع <span class="k">LEFT JOIN</span>، واختصار الربط بـ <span class="k">USING</span>، ومعاملات المقارنة الفرعية، والاستعلام داخل <span class="k">SELECT</span>، والمقارنة الثنائية مع الربط الذاتي.</p>
+<div class="chips"><span>MySQL</span><span>6 محاور</span><span>أكواد SQL جاهزة للنسخ</span></div>
 </div></div></div>
 
 <div class="nav" data-pdf-ignore><div class="nav-s">
-<a href="#" data-t="s1">1 · التاريخ والتصفية</a><a href="#" data-t="s2">2 · القيم الفارغة</a><a href="#" data-t="s3">3 · UNION</a><a href="#" data-t="s4">4 · EXISTS</a><a href="#" data-t="s5">5 · Scalar Subquery</a>
+<a href="#" data-t="s1">1 · الربط المتعدد</a><a href="#" data-t="s2">2 · ON مقابل WHERE</a><a href="#" data-t="s3">3 · USING</a><a href="#" data-t="s4">4 · ANY و ALL</a><a href="#" data-t="s5">5 · داخل SELECT</a><a href="#" data-t="s6">6 · المقارنة الثنائية</a>
 </div><div class="bar"><i></i></div></div>
 
 <div class="dl" data-pdf-ignore>
@@ -311,173 +311,186 @@
 </div>
 
 <!-- 1 -->
-<section class="sec rv" id="dnu-ar-s1">
-<div class="sec-head"><div class="num">1</div><h2>حسابات التاريخ والتصفية في MySQL</h2></div>
+<section class="sec rv" id="msj-ar-s1">
+<div class="sec-head"><div class="num">1</div><h2>الربط متعدد الجداول واختيار جدول البداية</h2></div>
+<div class="note tip"><span class="ic">💡</span><p><strong>القاعدة الذهبية:</strong> في الربط متعدد الجداول لا يمكنك القفز فوق الجداول الوسيطة؛ كل جدول تضيفه في <span class="k">JOIN</span> يجب أن يملك مفتاح ربط مع أحد الجداول التي كتبتها قبله.</p></div>
 
-<div class="ex"><h3 class="ex-t">التصفية حسب السنة والربع بـ YEAR و QUARTER</h3>
-<p class="ex-d">تقسم دالة <span class="k">QUARTER()</span> السنة إلى 4 أرباع من 1 إلى 4، ويجب دائماً إقرانها بـ <span class="k">YEAR()</span> حتى لا تجلب نفس الربع من سنوات مختلفة:</p>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT *
-FROM orders
-WHERE YEAR(order_date) = 2026 AND QUARTER(order_date) = 1;</code></div></div></div>
+<div class="ex"><h3 class="ex-t">كيف تختار جدول البداية؟</h3>
+<div class="tw"><table class="cmp fmt typ">
+<thead><tr><th>نوع الربط</th><th>هل يغيّر الترتيب النتيجة؟</th><th>كيف تختار جدول البداية في FROM</th></tr></thead>
+<tbody>
+<tr><td><span class="k">LEFT JOIN</span></td><td>نعم، يغيّرها جذرياً.</td><td>ابدأ بالجدول الذي تريد الاحتفاظ بجميع صفوفه (ابحث عن عبارات: جميع / كل / حتى لو لم).</td></tr>
+<tr><td><span class="k">INNER JOIN</span></td><td>لا، النتيجة متطابقة.</td><td>ابدأ بموضوع السؤال الرئيسي، أو بالجدول الوسيط (<span class="k">order_items</span>)، بشرط عدم القفز بين الجداول.</td></tr>
+</tbody></table></div></div>
 
-<div class="ex"><h3 class="ex-t">حساب الفرق بالأيام بـ DATEDIFF</h3>
-<p class="ex-d">تطرح <span class="k">DATEDIFF(date1, date2)</span> التاريخ الثاني من الأول وترجع الفرق بالأيام الصحيحة فقط دون اعتبار الوقت. ضع التاريخ الأحدث أولاً لتحصل على رقم موجب:</p>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT full_name, DATEDIFF(CURDATE(), joined_at) AS days_since_joined
-FROM customers;</code></div></div></div>
+<div class="ex"><h3 class="ex-t">مثال عملي 1: ربط الجداول الخمسة بـ INNER JOIN</h3>
+<p class="ex-d">عرض اسم العميل، والمنتج الذي اشتراه، والكمية، واسم المورّد:</p>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT
+    c.full_name AS customer_name,
+    p.product_name,
+    oi.quantity,
+    s.full_name AS supplier_name
+FROM customers c
+INNER JOIN orders o       ON c.id = o.customer_id
+INNER JOIN order_items oi ON o.id = oi.order_id
+INNER JOIN products p     ON oi.product_id = p.id
+INNER JOIN suppliers s    ON p.supplier_id = s.id;</code></div></div></div>
 
-<div class="ex"><h3 class="ex-t">إضافة وطرح الفترات الزمنية بـ DATE_ADD و DATE_SUB</h3>
-<p class="ex-d">تُستخدم للتقدم أو الرجوع في الزمن عبر <span class="k">INTERVAL</span> مع وحدات مثل <span class="k">DAY</span> و <span class="k">WEEK</span> و <span class="k">MONTH</span> و <span class="k">YEAR</span> و <span class="k">HOUR</span>، أو وحدات مركبة مثل <span class="k">YEAR_MONTH</span>.</p>
-<p class="ex-d"><strong>الطلبات خلال آخر 7 أيام:</strong></p>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT *
-FROM orders
-WHERE order_date >= DATE_SUB(CURDATE(), INTERVAL 7 DAY);</code></div></div>
-<p class="ex-d" style="margin-top:12px"><strong>تاريخ نهاية الضمان بعد 30 يوماً من الطلب:</strong></p>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT id, order_date, DATE_ADD(order_date, INTERVAL 30 DAY) AS warranty_end
-FROM orders;</code></div></div>
-<div class="note tip"><span class="ic">💡</span><p><strong>ملاحظات مهمة:</strong> تتعامل هذه الدوال تلقائياً مع نهايات الشهور والسنوات الكبيسة (مثلاً إضافة شهر إلى <span class="k">2026-01-31</span> تعطي <span class="k">2026-02-28</span>). وإضافة ساعات أو دقائق إلى عمود <span class="k">DATE</span> تحوّل نوع النتيجة تلقائياً إلى <span class="k">DATETIME</span>.</p></div></div>
-
-<div class="ex"><h3 class="ex-t">التصفية بنطاق تاريخي BETWEEN وفخ الفهارس</h3>
-<p class="ex-d">تضم <span class="k">BETWEEN</span> حدي البداية والنهاية معاً. ومع عمود <span class="k">DATETIME</span> يعني <span class="k">'2026-11-30'</span> منتصف الليل <span class="k">00:00:00</span>، فتفوت الصفوف التي بعده في نفس اليوم:</p>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT id, customer_id, total_amount, order_date
-FROM orders
-WHERE order_date BETWEEN '2026-11-01' AND '2026-11-30';</code></div></div>
-<div class="note warn"><span class="ic">⚠️</span><p><strong>فخ الأداء مع الفهرس:</strong> وضع عمود التاريخ داخل دالة مثل <span class="k">YEAR(order_date) = 2026</span> يمنع MySQL من استخدام الفهرس (Index) على العمود. البديل الأسرع هو التصفية المباشرة بنطاق:</p></div>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>-- بطيء: يمنع استخدام الفهرس
-SELECT * FROM orders WHERE YEAR(order_date) = 2026;
-
--- سريع: يستفيد من الفهرس
-SELECT *
-FROM orders
-WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01';</code></div></div></div>
+<div class="ex"><h3 class="ex-t">مثال عملي 2: سلسلة LEFT JOIN كاملة</h3>
+<p class="ex-d">عرض جميع العملاء وأسماء المنتجات التي اشتروها (حتى لو لم يشترِ العميل شيئاً، مثل <span class="k">Mona Saeed</span>):</p>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.full_name, p.product_name
+FROM customers c
+LEFT JOIN orders o       ON c.id = o.customer_id
+LEFT JOIN order_items oi ON o.id = oi.order_id
+LEFT JOIN products p     ON oi.product_id = p.id;</code></div></div>
+<div class="note warn"><span class="ic">⚠️</span><p><strong>تحذير مهم:</strong> استخدام <span class="k">INNER JOIN</span> في منتصف سلسلة <span class="k">LEFT JOIN</span> يحذف الصفوف التي لم تجد تطابقاً (فتختفي <span class="k">Mona Saeed</span>) ويُبطل أثر <span class="k">LEFT JOIN</span> السابق له.</p></div></div>
 </section>
 
 <!-- 2 -->
-<section class="sec rv" id="dnu-ar-s2">
-<div class="sec-head"><div class="num">2</div><h2>التعامل مع القيم الفارغة بـ IFNULL و COALESCE</h2></div>
-<p class="sec-lead">في SQL تعني <span class="k">NULL</span> قيمة مجهولة أو غير متوفرة، وأي عملية حسابية أو مقارنة مباشرة تتضمن <span class="k">NULL</span> تكون نتيجتها <span class="k">NULL</span> أو غير محددة.</p>
+<section class="sec rv" id="msj-ar-s2">
+<div class="sec-head"><div class="num">2</div><h2>الفرق بين الشرط في ON والشرط في WHERE مع LEFT JOIN</h2></div>
+<p class="sec-lead">يُخطئ الكثيرون بوضع شروط التصفية على الجدول الأيمن داخل <span class="k">WHERE</span> عند استخدام <span class="k">LEFT JOIN</span>، مما يؤدي إلى نتائج غير متوقعة.</p>
 
-<div class="ex"><h3 class="ex-t">الفرق بين IFNULL و COALESCE</h3>
+<div class="ex"><h3 class="ex-t">مقارنة سريعة</h3>
 <div class="tw"><table class="cmp fmt">
-<thead><tr><th>وجه المقارنة</th><th>IFNULL(a, b)</th><th>COALESCE(a, b, c, ...)</th></tr></thead>
+<thead><tr><th>وجه المقارنة</th><th>الشرط داخل ON</th><th>الشرط داخل WHERE</th></tr></thead>
 <tbody>
-<tr><td>عدد المعاملات</td><td>معاملان فقط.</td><td>عدد غير محدود.</td></tr>
-<tr><td>التوافق مع المعيار</td><td>خاصة بـ MySQL.</td><td>معيار ANSI SQL، تعمل في كل قواعد البيانات.</td></tr>
-<tr><td>طريقة العمل</td><td>إذا كانت <span class="k">a</span> تساوي <span class="k">NULL</span> ترجع <span class="k">b</span>.</td><td>ترجع أول قيمة غير <span class="k">NULL</span> من اليسار إلى اليمين.</td></tr>
+<tr><td>توقيت التنفيذ</td><td>أثناء عملية الربط.</td><td>بعد انتهاء عملية الربط.</td></tr>
+<tr><td>أثره على <span class="k">LEFT JOIN</span></td><td>يُبقي جميع صفوف الجدول الأيسر ويضع <span class="k">NULL</span> لما لا يحقق الشرط.</td><td>يحذف الصفوف غير المطابقة (ويحوّل <span class="k">LEFT JOIN</span> فعلياً إلى <span class="k">INNER JOIN</span>).</td></tr>
 </tbody></table></div></div>
 
-<div class="ex"><h3 class="ex-t">أمثلة عملية</h3>
-<p class="ex-d"><strong>حساب المبلغ الصافي بعد الخصم بـ IFNULL</strong></p>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT id, total_amount, (total_amount - IFNULL(discount, 0)) AS net_amount
-FROM orders;</code></div></div>
-<p class="ex-d" style="margin-top:12px"><strong>اختيار أول رقم هاتف متاح بـ COALESCE</strong></p>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT full_name, COALESCE(phone, backup_phone, 'No Phone Available') AS contact
-FROM customers;</code></div></div></div>
-
-<div class="ex"><h3 class="ex-t">تحذير: استبدال الأرقام بنص في COALESCE</h3>
-<p class="ex-d">إذا استبدلت <span class="k">NULL</span> في عمود رقمي بنص مثل <span class="k">'Not Available'</span>، يتحول عمود النتيجة كله إلى نص (String)، مما يسبب ثلاث مشاكل:</p>
-<ul class="lst">
-<li><strong>الترتيب (ORDER BY):</strong> يصبح الترتيب أبجدياً بدلاً من الرقمي (فيظهر <span class="k">'100'</span> قبل <span class="k">'20'</span>).</li>
-<li><strong>العمليات الحسابية:</strong> استخدام دوال مثل <span class="k">SUM</span> أو الجمع على العمود الناتج قد يعطي نتائج غير دقيقة، لأن النص يُعتبر صفراً عند التحويل الرقمي.</li>
-<li><strong>الكود الخلفي (Backend):</strong> تصل القيم إلى PHP أو JavaScript أو Python كنص بدل <span class="k">Int</span> أو <span class="k">Float</span>.</li>
-</ul>
-<div class="note good"><span class="ic">✅</span><p><strong>البديل الأفضل:</strong> استبدال <span class="k">NULL</span> برقم مثل <span class="k">0</span> داخل الاستعلام، أو إبقاء القيمة <span class="k">NULL</span> وعرض عبارة مثل "غير متوفر" في واجهة المستخدم.</p></div>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>-- تجنب هذا: يحول النتيجة إلى نص
-SELECT COALESCE(price, 'Not Available') FROM products;
-
--- الأفضل: تبقى القيمة رقمية
-SELECT COALESCE(price, 0) FROM products;</code></div></div></div>
+<div class="ex"><h3 class="ex-t">مثال عملي: جميع العملاء مع طلباتهم التي تتجاوز 500 فقط</h3>
+<p class="ex-d"><strong>الطريقة الصحيحة بوضع الشرط في ON، وتُبقي جميع العملاء:</strong></p>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.full_name, o.id AS order_id, o.total_amount
+FROM customers c
+LEFT JOIN orders o
+    ON c.id = o.customer_id
+   AND o.total_amount &gt; 500;</code></div></div>
+<div class="note good"><span class="ic">✅</span><p><strong>النتيجة:</strong> يظهر جميع العملاء (بمن فيهم <span class="k">Mona Saeed</span> وأي عميل طلباته أقل من 500، وتظهر قيم الطلب بجانبه <span class="k">NULL</span>).</p></div>
+<p class="ex-d" style="margin-top:14px"><strong>الطريقة التي تحذف غير المطابقين بوضع الشرط في WHERE:</strong></p>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.full_name, o.id AS order_id, o.total_amount
+FROM customers c
+LEFT JOIN orders o ON c.id = o.customer_id
+WHERE o.total_amount &gt; 500;</code></div></div>
+<div class="note warn"><span class="ic">⚠️</span><p><strong>النتيجة:</strong> تختفي <span class="k">Mona Saeed</span> وأي عميل لا يملك طلباً أكبر من 500، لأن مقارنة <span class="k">NULL &gt; 500</span> تعطي <span class="k">UNKNOWN</span>.</p></div></div>
 </section>
 
 <!-- 3 -->
-<section class="sec rv" id="dnu-ar-s3">
-<div class="sec-head"><div class="num">3</div><h2>دمج نتائج الاستعلامات بـ UNION و UNION ALL</h2></div>
-<p class="sec-lead">تُستخدم لرص نتائج استعلامين <span class="k">SELECT</span> أو أكثر <strong>عمودياً</strong> (فوق بعضها)، بشرط أن يتساوى عدد الأعمدة وتتوافق أنواع بياناتها.</p>
-
-<div class="ex"><h3 class="ex-t">الفرق بين UNION و UNION ALL</h3>
-<div class="tw"><table class="cmp fmt typ">
-<thead><tr><th>الأمر</th><th>طريقة العمل</th></tr></thead>
-<tbody>
-<tr><td><span class="k">UNION</span></td><td>تدمج النتائج وتحذف الصفوف المكررة. أبطأ لأن MySQL يرتب الصفوف ويزيل التكرار في الذاكرة.</td></tr>
-<tr><td><span class="k">UNION ALL</span></td><td>تدمج كل النتائج مع إبقاء المكرر. أسرع بكثير، وهي الخيار الافتراضي الموصى به.</td></tr>
-</tbody></table></div></div>
-
-<div class="ex"><h3 class="ex-t">مثال: دمج العملاء والموردين</h3>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT full_name, city, 'Customer' AS role
-FROM customers
-UNION ALL
-SELECT full_name, city, 'Supplier' AS role
-FROM suppliers
-ORDER BY full_name ASC;</code></div></div></div>
-
-<div class="ex"><h3 class="ex-t">ملاحظات مهمة</h3>
+<section class="sec rv" id="msj-ar-s3">
+<div class="sec-head"><div class="num">3</div><h2>اختصار الربط باستخدام USING</h2></div>
+<p class="sec-lead">تُستخدم <span class="k">USING (column_name)</span> كبديل مختصر لجملة <span class="k">ON</span> عندما يكون اسم عمود الربط متطابقاً تماماً في الجدولين.</p>
+<div class="ex">
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>-- بدلاً من كتابة شرط الربط الطويل
+SELECT *
+FROM table_1
+INNER JOIN table_2 USING (customer_id);</code></div></div>
 <ul class="lst">
-<li>أسماء الأعمدة في النتيجة النهائية تُؤخذ من أول <span class="k">SELECT</span> فقط.</li>
-<li>جملة <span class="k">ORDER BY</span> في النهاية ترتّب النتيجة المدموجة بالكامل.</li>
-<li>رغم أن <span class="k">Ahmad Ali</span> موجود في <span class="k">customers</span> و <span class="k">suppliers</span>، فإن وجود عمود <span class="k">role</span> بقيمتين مختلفتين (<span class="k">'Customer'</span> و <span class="k">'Supplier'</span>) يجعل الصفين مختلفين، لذا ستبقيهما <span class="k">UNION</span> معاً أيضاً.</li>
+<li><strong>الميزة:</strong> تدمج عمود الربط في عمود واحد فقط في النتيجة بدلاً من تكراره مرتين.</li>
+<li><strong>الشرط:</strong> لا تعمل إذا اختلف اسم العمود (مثلاً في جداولنا <span class="k">customers.id</span> مقابل <span class="k">orders.customer_id</span>)، وهنا نستخدم <span class="k">ON</span> حتماً.</li>
 </ul></div>
 </section>
 
 <!-- 4 -->
-<section class="sec rv" id="dnu-ar-s4">
-<div class="sec-head"><div class="num">4</div><h2>التحقق من الوجود بـ EXISTS و NOT EXISTS</h2></div>
-<p class="sec-lead">تفحص <span class="k">EXISTS</span> هل يُرجع الاستعلام الفرعي صفاً واحداً على الأقل، وتتوقف عن البحث عند أول تطابق (لذلك فهي سريعة جداً). ويُكتب <span class="k">SELECT 1</span> عرفاً لأن القيم المرجعة الفعلية لا تهم.</p>
+<section class="sec rv" id="msj-ar-s4">
+<div class="sec-head"><div class="num">4</div><h2>معاملات المقارنة الفرعية ANY و SOME و ALL</h2></div>
+<p class="sec-lead">تُستخدم لمقارنة قيمة واحدة في <span class="k">WHERE</span> مع قائمة قيم يُرجعها استعلام فرعي (Subquery).</p>
 
-<div class="ex"><h3 class="ex-t">العملاء الذين لديهم طلب واحد على الأقل</h3>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.id, c.full_name
-FROM customers c
-WHERE EXISTS (
-    SELECT 1
-    FROM orders o
-    WHERE o.customer_id = c.id
+<div class="ex"><h3 class="ex-t">المعاملات ومعناها</h3>
+<div class="tw"><table class="cmp fmt typ">
+<thead><tr><th>المعامل</th><th>المعنى المنطقي</th><th>المكافئ العملي</th></tr></thead>
+<tbody>
+<tr><td><span class="k">&gt; ANY</span> / <span class="k">&gt; SOME</span></td><td>أكبر من قيمة واحدة على الأقل في القائمة.</td><td>أكبر من أصغر قيمة (<span class="k">MIN</span>).</td></tr>
+<tr><td><span class="k">&lt; ANY</span> / <span class="k">&lt; SOME</span></td><td>أصغر من قيمة واحدة على الأقل في القائمة.</td><td>أصغر من أكبر قيمة (<span class="k">MAX</span>).</td></tr>
+<tr><td><span class="k">&gt; ALL</span></td><td>أكبر من جميع القيم في القائمة.</td><td>أكبر من أكبر قيمة (<span class="k">MAX</span>).</td></tr>
+<tr><td><span class="k">&lt; ALL</span></td><td>أصغر من جميع القيم في القائمة.</td><td>أصغر من أصغر قيمة (<span class="k">MIN</span>).</td></tr>
+</tbody></table></div>
+<div class="note tip"><span class="ic">💡</span><p><strong>ملاحظة:</strong> <span class="k">ANY</span> و <span class="k">SOME</span> مترادفتان تماماً في SQL.</p></div></div>
+
+<div class="ex"><h3 class="ex-t">مثال عملي: المنتجات الأعلى سعراً بـ ANY</h3>
+<p class="ex-d">المنتجات التي سعرها أعلى من سعر أي منتج يورّده المورّد رقم 2:</p>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT product_name, price
+FROM products
+WHERE price &gt; ANY (
+    SELECT price FROM products WHERE supplier_id = 2
 );</code></div></div></div>
 
-<div class="ex"><h3 class="ex-t">العملاء الذين لم يطلبوا أبداً (Anti-Join)</h3>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.id, c.full_name
-FROM customers c
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM orders o
-    WHERE o.customer_id = c.id
-);</code></div></div></div>
-
-<div class="ex"><h3 class="ex-t">لماذا يُعد NOT EXISTS أأمن من NOT IN عند وجود قيمة فارغة؟</h3>
-<p class="ex-d">إذا أرجع الاستعلام الفرعي قيمة <span class="k">NULL</span> واحدة فقط مثل <span class="k">NOT IN (1, 2, NULL)</span>، تُقيّم العبارة منطقياً كـ <span class="k">id != 1 AND id != 2 AND id != NULL</span>. وبما أن مقارنة أي قيمة مع <span class="k">NULL</span> تعطي <span class="k">UNKNOWN</span>، تصبح العبارة كلها <span class="k">UNKNOWN</span>، فيُرجع الاستعلام <strong>0 صفوف (نتيجة فارغة)</strong>.</p>
-<div class="note good"><span class="ic">✅</span><p>أما <span class="k">NOT EXISTS</span> فتتعامل مع الصفوف غير المطابقة (بما فيها <span class="k">NULL</span>) بأمان وتُرجع نتيجة دقيقة.</p></div>
-<p class="ex-d" style="margin-top:12px">وإذا اضطررت لاستخدام <span class="k">NOT IN</span> فاستبعد القيم الفارغة صراحة:</p>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.id, c.full_name
-FROM customers c
-WHERE c.id NOT IN (
-    SELECT customer_id
-    FROM orders
-    WHERE customer_id IS NOT NULL
+<div class="ex"><h3 class="ex-t">مثال عملي: الطلبات الأعلى قيمة بـ ALL</h3>
+<p class="ex-d">الطلبات التي قيمتها أعلى من جميع طلبات العميل رقم 1:</p>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT id, customer_id, total_amount
+FROM orders
+WHERE total_amount &gt; ALL (
+    SELECT total_amount FROM orders WHERE customer_id = 1
 );</code></div></div></div>
 </section>
 
 <!-- 5 -->
-<section class="sec rv" id="dnu-ar-s5">
-<div class="sec-head"><div class="num">5</div><h2>الاستعلام الفرعي داخل SELECT</h2></div>
-<p class="sec-lead">يُسمى <span class="k">Scalar Subquery</span>، ويُستخدم لحساب قيمة واحدة وعرضها كعمود إضافي بجانب كل صف من الاستعلام الخارجي:</p>
-<div class="ex">
+<section class="sec rv" id="msj-ar-s5">
+<div class="sec-head"><div class="num">5</div><h2>الاستعلام المتداخل داخل SELECT</h2></div>
+<p class="sec-lead">يُسمى <span class="k">Scalar Subquery</span>، ويُستخدم لعرض قيمة واحدة كعمود إضافي بجانب كل صف.</p>
+<div class="note tip"><span class="ic">💡</span><p><strong>القاعدة الذهبية:</strong> الاستعلام الفرعي داخل <span class="k">SELECT</span> يجب أن يُرجع قيمة واحدة فقط (صف واحد × عمود واحد كحد أقصى)، وإلا سيعطي MySQL الخطأ <span class="k">Subquery returns more than 1 row</span>.</p></div>
+
+<div class="ex"><h3 class="ex-t">نوعا الاستعلام داخل SELECT</h3>
+<p class="ex-d"><strong>غير مرتبط</strong> (<span class="k">Non-Correlated</span>): مستقل عن الاستعلام الخارجي ويُحسب مرة واحدة، مثل عرض متوسط جميع الطلبات بجانب كل طلب:</p>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT
+    id AS order_id,
+    total_amount,
+    (SELECT ROUND(AVG(total_amount), 2) FROM orders) AS overall_avg
+FROM orders;</code></div></div>
+<p class="ex-d" style="margin-top:12px"><strong>مرتبط</strong> (<span class="k">Correlated</span>): يعتمد على صف الاستعلام الخارجي ويُنفّذ لكل صف، مثل حساب عدد طلبات وإجمالي إنفاق كل عميل:</p>
 <div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT
     c.full_name,
     (SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.id) AS orders_count,
-    IFNULL(
+    COALESCE(
         (SELECT SUM(o.total_amount) FROM orders o WHERE o.customer_id = c.id),
         0
     ) AS total_spent
-FROM customers c;</code></div></div></div>
+FROM customers c;</code></div></div>
+<div class="note tip"><span class="ic">💡</span><p><strong>ملاحظة:</strong> دوال التجميع مثل <span class="k">SUM</span> ترجع <span class="k">NULL</span> عند عدم وجود صفوف مطابقة (مثل <span class="k">Mona Saeed</span>)، لذا نغلفها بـ <span class="k">COALESCE</span> أو <span class="k">IFNULL</span>، بينما ترجع <span class="k">COUNT</span> صفراً مباشرة.</p></div></div>
+</section>
 
-<div class="ex"><h3 class="ex-t">قواعد وملاحظات أساسية</h3>
-<div class="note tip"><span class="ic">💡</span><p><strong>القاعدة الذهبية:</strong> يجب أن يُرجع الاستعلام الفرعي داخل <span class="k">SELECT</span> قيمة واحدة على الأكثر (صف واحد وعمود واحد)، وإلا سيظهر الخطأ <span class="k">Subquery returns more than 1 row</span>.</p></div>
-<div class="note tip"><span class="ic">💡</span><p><strong>التعامل مع عدم وجود تطابق:</strong> دوال التجميع مثل <span class="k">SUM</span> ترجع <span class="k">NULL</span> عند عدم وجود صفوف مطابقة، لذا يُنصح بتغليفها بـ <span class="k">IFNULL</span> (أو <span class="k">COALESCE</span>)، بينما ترجع <span class="k">COUNT</span> القيمة <span class="k">0</span>.</p></div>
-<div class="note warn"><span class="ic">⚠️</span><p><strong>الأداء:</strong> يُنفّذ كاستعلام فرعي مرتبط مرة لكل صف في الاستعلام الخارجي، وهو مناسب للجداول الصغيرة والمتوسطة. أما مع البيانات الضخمة فإعادة كتابته بـ <span class="k">LEFT JOIN</span> مع <span class="k">GROUP BY</span> غالباً ما تكون أسرع:</p></div>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT
-    c.full_name,
-    COUNT(o.id) AS orders_count,
-    IFNULL(SUM(o.total_amount), 0) AS total_spent
-FROM customers c
-LEFT JOIN orders o ON o.customer_id = c.id
-GROUP BY c.id, c.full_name;</code></div></div></div>
+<!-- 6 -->
+<section class="sec rv" id="msj-ar-s6">
+<div class="sec-head"><div class="num">6</div><h2>المقارنة الثنائية مع الاستعلام الفرعي والربط الذاتي</h2></div>
+<p class="sec-lead">يهدف هذا الاستعلام إلى إيجاد رقم واسم العملاء الذين قاموا بعمل طلبين (2 orders) في نفس اليوم، وذلك باستخدام استعلام فرعي (Subquery) مع ربط ذاتي (Self Join) ومقارنة ثنائية (Tuple Comparison).</p>
+<div class="ex">
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT id, full_name
+FROM customers
+WHERE (id, 2) IN (
+    SELECT o1.customer_id, COUNT(o1.id)
+    FROM orders o1
+    JOIN orders o2
+        ON o1.customer_id = o2.customer_id
+       AND o1.id != o2.id
+       AND o1.order_date = o2.order_date
+    GROUP BY o1.customer_id, o1.order_date
+);</code></div></div></div>
+
+<div class="ex"><h3 class="ex-t">شرح أجزاء الاستعلام</h3>
+<ul class="lst">
+<li><strong>الاستعلام الخارجي</strong> <span class="k">WHERE (id, 2) IN (...)</span>: يستخدم مقارنة لزوج من القيم (Row Constructor)، حيث يبحث عن العملاء الذين يظهر رقمهم <span class="k">id</span> مقترناً بالرقم 2 في نتائج الاستعلام الفرعي.</li>
+<li><strong>الربط الذاتي</strong> <span class="k">FROM orders o1 JOIN orders o2</span>: يربط جدول الطلبات <span class="k">orders</span> بنفسه لمقارنة كل طلب مع بقية الطلبات.</li>
+<li><strong>شروط الربط</strong> <span class="k">ON ...</span>:
+<ul class="lst">
+<li><span class="k">o1.customer_id = o2.customer_id</span>: أن يكون الطلبان لنفس العميل.</li>
+<li><span class="k">o1.id != o2.id</span>: استبعاد مقارنة الطلب بنفسه.</li>
+<li><span class="k">o1.order_date = o2.order_date</span>: أن يكون الطلبان في نفس التاريخ.</li>
+</ul></li>
+<li><strong>لماذا الرقم 2؟</strong> إذا كان للعميل طلبان في نفس اليوم (مثلاً الطلب A والطلب B)، فإن الربط الذاتي سينتج صفين: <span class="k">(A, B)</span> و <span class="k">(B, A)</span>، وبالتالي سيكون ناتج <span class="k">COUNT(o1.id)</span> مساوياً لـ 2.</li>
+</ul></div>
+
+<div class="ex"><h3 class="ex-t">ملاحظتان مهمتان حول GROUP BY في هذا الاستعلام</h3>
+<div class="note warn"><span class="ic">⚠️</span><p><strong>ضرورة وجود</strong> <span class="k">GROUP BY</span>: لأن الاستعلام الفرعي يجمع بين دالة التجميع <span class="k">COUNT(o1.id)</span> والعمود العادي <span class="k">o1.customer_id</span>، فحذف <span class="k">GROUP BY</span> يؤدي في نسخ MySQL الحديثة إلى خطأ (<span class="k">ONLY_FULL_GROUP_BY</span>)، وفي XAMPP / MariaDB إلى دمج كل الصفوف في صف واحد وإعطاء نتيجة خاطئة.</p></div>
+<div class="note warn"><span class="ic">⚠️</span><p><strong>التجميع بالعميل والتاريخ معاً</strong> (<span class="k">o1.customer_id, o1.order_date</span>): لو كان التجميع حسب <span class="k">o1.customer_id</span> فقط، وقام العميل بطلبين يوم السبت وطلبين يوم الأحد، فسيصبح الناتج 4 ولن يظهر في النتيجة.</p></div></div>
+
+<div class="ex"><h3 class="ex-t">البديل الأنظف والأسرع بدون الحاجة لـ Self Join</h3>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="نسخ" aria-label="نسخ الكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT id, full_name
+FROM customers
+WHERE id IN (
+    SELECT customer_id
+    FROM orders
+    GROUP BY customer_id, order_date
+    HAVING COUNT(id) = 2
+);</code></div></div></div>
 </section>
 
 <button type="button" class="top" data-pdf-ignore aria-label="العودة للأعلى"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg></button>
@@ -487,11 +500,11 @@ GROUP BY c.id, c.full_name;</code></div></div></div>
 (function(){
 /* ================= Settings (Arabic / RTL) ================= */
 var CFG={
-  sel:'.lxa[data-lesson="dnu-ar"]',idp:'dnu-ar-',toastCls:'lxa-toast',
+  sel:'.lxa[data-lesson="msj-ar"]',idp:'msj-ar-',toastCls:'lxa-toast',
   dir:'rtl',lang:'ar',
-  filename:'MySQL-Dates-NULL-Union-Subqueries-AR.pdf',
-  pdfTitle:'حسابات التاريخ والقيم الفارغة ودمج الاستعلامات والتحقق من الوجود في MySQL',
-  headerText:'التاريخ والقيم الفارغة ودمج الاستعلامات والوجود',
+  filename:'MySQL-MultiJoin-ON-WHERE-ANY-ALL-AR.pdf',
+  pdfTitle:'الربط متعدد الجداول وفرق ON و WHERE ومعاملات ANY و ALL في MySQL',
+  headerText:'الربط المتعدد وفرق ON و WHERE والمقارنة الفرعية',
   headerSub:'ملخص المحاضرة',
   siteName:location.hostname,contentW:760,timeoutMs:120000,
   t:{prep:'جارٍ التحضير… ',page:function(n,p){return 'صفحة '+n+' من '+p;},
@@ -555,7 +568,7 @@ x.font=fb;x.fillStyle=cb;x.direction=bDir||CFG.dir;x.textAlign=RTL?'left':'right
 var u=c.toDataURL('image/png');c.width=c.height=0;return u;}
 
 /* Light SQL syntax highlighting (display only; copy reads plain text) */
-var KW='YEAR_MONTH|IFNULL|COALESCE|WEEK|HOUR|ALL|INNER|LEFT|RIGHT|CROSS|FULL|OUTER|JOIN|UNION|NOT|NULL|TIMESTAMPDIFF|TIMEDIFF|TIME_TO_SEC|MOD|GENERATED|ALWAYS|STORED|VIRTUAL|GROUP|HAVING|SUM|AVG|MAX|MIN|COUNT|NOW|CURDATE|CURTIME|CURRENT_TIMESTAMP|TIMESTAMP|DATE_FORMAT|DATE_ADD|DATE_SUB|DATEDIFF|INTERVAL|DAY|MONTHNAME|MONTH|QUARTER|DATE|TIME|EXISTS|AS|DISTINCT|CONCAT_WS|CONCAT|BINARY|ORDER|BY|ASC|DESC|LIMIT|IS|OR|IN|LIKE|BETWEEN|INSERT|INTO|VALUES|IGNORE|DUPLICATE|AUTO_INCREMENT|TRUNCATE|CREATE|ALTER|TABLE|ADD|DROP|COLUMN|MODIFY|CHANGE|RENAME|TO|CONSTRAINT|UNIQUE|CHECK|DEFAULT|SET|PRIMARY|FOREIGN|KEY|REFERENCES|ON|DELETE|UPDATE|CASCADE|RESTRICT|NOT|NULL|SELECT|FROM|WHERE|AND|INT|VARCHAR|DECIMAL|YEAR';
+var KW='USING|SOME|ANY|ROUND|YEAR_MONTH|IFNULL|COALESCE|WEEK|HOUR|ALL|INNER|LEFT|RIGHT|CROSS|FULL|OUTER|JOIN|UNION|NOT|NULL|TIMESTAMPDIFF|TIMEDIFF|TIME_TO_SEC|MOD|GENERATED|ALWAYS|STORED|VIRTUAL|GROUP|HAVING|SUM|AVG|MAX|MIN|COUNT|NOW|CURDATE|CURTIME|CURRENT_TIMESTAMP|TIMESTAMP|DATE_FORMAT|DATE_ADD|DATE_SUB|DATEDIFF|INTERVAL|DAY|MONTHNAME|MONTH|QUARTER|DATE|TIME|EXISTS|AS|DISTINCT|CONCAT_WS|CONCAT|BINARY|ORDER|BY|ASC|DESC|LIMIT|IS|OR|IN|LIKE|BETWEEN|INSERT|INTO|VALUES|IGNORE|DUPLICATE|AUTO_INCREMENT|TRUNCATE|CREATE|ALTER|TABLE|ADD|DROP|COLUMN|MODIFY|CHANGE|RENAME|TO|CONSTRAINT|UNIQUE|CHECK|DEFAULT|SET|PRIMARY|FOREIGN|KEY|REFERENCES|ON|DELETE|UPDATE|CASCADE|RESTRICT|NOT|NULL|SELECT|FROM|WHERE|AND|INT|VARCHAR|DECIMAL|YEAR';
 var HL=new RegExp("(--[^\\n]*)|('[^'\\n]*')|(`[^`\\n]*`)|\\b(\\d+)\\b|\\b("+KW+")\\b","gi");
 var AR=/[\u0600-\u06FF]/;
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -676,7 +689,7 @@ heads.forEach(function(h){io2.observe(h);});
 })();
 </script>
 <script>
-(function(){var r=document.querySelectorAll('.lxa[data-lesson="dnu-ar"] table');
+(function(){var r=document.querySelectorAll('.lxa[data-lesson="msj-ar"] table');
 for(var i=0;i<r.length;i++){var th=r[i].querySelectorAll('thead th');var rows=r[i].querySelectorAll('tbody tr');
 for(var j=0;j<rows.length;j++){var td=rows[j].children;for(var k=0;k<td.length;k++){if(th[k])td[k].setAttribute('data-label',th[k].textContent.trim());}}}})();
 </script>
@@ -685,18 +698,18 @@ for(var j=0;j<rows.length;j++){var td=rows[j].children;for(var k=0;k<td.length;k
       </div>
     </section>
     <section id="lang-en" lang="en" dir="ltr">
-      <h1 class="heading font-extrabold text-3xl leading-snug">Date Calculations, NULL Handling, UNION, EXISTS and Subqueries in MySQL</h1>
+      <h1 class="heading font-extrabold text-3xl leading-snug">Multi-Table JOINs, ON vs WHERE, ANY and ALL in MySQL</h1>
       <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-ink/60">
         
         <time datetime="2026-12-18">December 18, 2026</time>
-        <span>13 min read</span>
+        <span>14 min read</span>
         <span class="views inline-flex items-center gap-1.5 rounded-full bg-white border border-rule px-2.5 py-0.5" hidden><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b class="views-num text-ink"></b><span>views</span></span>
       </p>
       <div class="article mt-6">
 <!--en-start-->
 <code><style>
 @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
-/* ============ English lesson (LTR) — Dates, NULL, UNION, EXISTS, Scalar Subquery — scoped to .lxe ============ */
+/* ============ English lesson (LTR) — Multi-Table JOIN, ON vs WHERE, USING, ANY/ALL, Tuple Comparison — scoped to .lxe ============ */
 .lxe{font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;--ink:#0f172a;--mut:#475569;--line:#e2e8f0;--soft:#f8fafc;--brand:#0d9488;--brand2:#14b8a6;max-width:860px;margin:0 auto;color:var(--ink);line-height:1.8;font-size:16.5px;direction:ltr;text-align:left}
 .lxe *{box-sizing:border-box}
 .lxe h1,.lxe h2,.lxe h3,.lxe h4,.lxe p,.lxe li,.lxe td,.lxe th,.lxe a,.lxe button,.lxe small{font-family:'Tajawal',system-ui,sans-serif}
@@ -923,16 +936,16 @@ for(var j=0;j<rows.length;j++){var td=rows[j].children;for(var k=0;k<td.length;k
 .lxe.pdf-mode td .k{padding:0 4px!important}
 </style>
 
-<div class="lxe" dir="ltr" lang="en" data-lesson="dnu-en">
+<div class="lxe" dir="ltr" lang="en" data-lesson="msj-en">
 
-<div class="hero"><div class="hero-in"><span class="hero-ic">🗓️</span><div>
-<h1>Date Calculations, NULL Handling, UNION, EXISTS and Subqueries in MySQL</h1>
-<p>A simple guide to date calculations and range filtering (and the index trap), handling empty values with <span class="k">IFNULL</span> and <span class="k">COALESCE</span>, combining results with <span class="k">UNION</span> and <span class="k">UNION ALL</span>, checking existence with <span class="k">EXISTS</span>, and the subquery inside <span class="k">SELECT</span>.</p>
-<div class="chips"><span>MySQL</span><span>5 topics</span><span>Copy-ready SQL code</span></div>
+<div class="hero"><div class="hero-in"><span class="hero-ic">🧩</span><div>
+<h1>Multi-Table JOINs, ON vs WHERE, ANY and ALL in MySQL</h1>
+<p>A simple guide to multi-table joins and choosing the starting table, the difference between putting a condition in <span class="k">ON</span> or <span class="k">WHERE</span> with <span class="k">LEFT JOIN</span>, shortening joins with <span class="k">USING</span>, subquery comparison operators, the subquery inside <span class="k">SELECT</span>, and tuple comparison with a self join.</p>
+<div class="chips"><span>MySQL</span><span>6 topics</span><span>Copy-ready SQL code</span></div>
 </div></div></div>
 
 <div class="nav" data-pdf-ignore><div class="nav-s">
-<a href="#" data-t="s1">1 · Dates &amp; Filtering</a><a href="#" data-t="s2">2 · NULL Handling</a><a href="#" data-t="s3">3 · UNION</a><a href="#" data-t="s4">4 · EXISTS</a><a href="#" data-t="s5">5 · Scalar Subquery</a>
+<a href="#" data-t="s1">1 · Multi-Table JOIN</a><a href="#" data-t="s2">2 · ON vs WHERE</a><a href="#" data-t="s3">3 · USING</a><a href="#" data-t="s4">4 · ANY &amp; ALL</a><a href="#" data-t="s5">5 · Inside SELECT</a><a href="#" data-t="s6">6 · Tuple Comparison</a>
 </div><div class="bar"><i></i></div></div>
 
 <div class="dl" data-pdf-ignore>
@@ -942,173 +955,186 @@ for(var j=0;j<rows.length;j++){var td=rows[j].children;for(var k=0;k<td.length;k
 </div>
 
 <!-- 1 -->
-<section class="sec rv" id="dnu-en-s1">
-<div class="sec-head"><div class="num">1</div><h2>Date Calculations and Filtering in MySQL</h2></div>
+<section class="sec rv" id="msj-en-s1">
+<div class="sec-head"><div class="num">1</div><h2>Multi-Table JOINs and Choosing the Starting Table</h2></div>
+<div class="note tip"><span class="ic">💡</span><p><strong>The golden rule:</strong> in a multi-table join you cannot skip over the intermediate tables; every table you add in a <span class="k">JOIN</span> must have a join key with one of the tables you wrote before it.</p></div>
 
-<div class="ex"><h3 class="ex-t">Filtering by Year and Quarter With YEAR and QUARTER</h3>
-<p class="ex-d">The <span class="k">QUARTER()</span> function splits the year into 4 quarters from 1 to 4, and it must always be paired with <span class="k">YEAR()</span> so you do not fetch the same quarter from different years:</p>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT *
-FROM orders
-WHERE YEAR(order_date) = 2026 AND QUARTER(order_date) = 1;</code></div></div></div>
+<div class="ex"><h3 class="ex-t">How do you choose the starting table?</h3>
+<div class="tw"><table class="cmp fmt typ">
+<thead><tr><th>Join type</th><th>Does the order change the result?</th><th>How to choose the starting table in FROM</th></tr></thead>
+<tbody>
+<tr><td><span class="k">LEFT JOIN</span></td><td>Yes, it changes it completely.</td><td>Start with the table whose rows you want to keep in full (look for phrases like: all / every / even if not).</td></tr>
+<tr><td><span class="k">INNER JOIN</span></td><td>No, the result is identical.</td><td>Start with the subject of the main question, or with the intermediate table (<span class="k">order_items</span>), as long as you do not jump between tables.</td></tr>
+</tbody></table></div></div>
 
-<div class="ex"><h3 class="ex-t">Calculating the Difference in Days With DATEDIFF</h3>
-<p class="ex-d"><span class="k">DATEDIFF(date1, date2)</span> subtracts the second date from the first and returns the difference in whole days only, ignoring the time. Put the later date first to get a positive number:</p>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT full_name, DATEDIFF(CURDATE(), joined_at) AS days_since_joined
-FROM customers;</code></div></div></div>
+<div class="ex"><h3 class="ex-t">Practical Example 1: Joining Five Tables With INNER JOIN</h3>
+<p class="ex-d">Show the customer name, the product they bought, the quantity, and the supplier name:</p>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT
+    c.full_name AS customer_name,
+    p.product_name,
+    oi.quantity,
+    s.full_name AS supplier_name
+FROM customers c
+INNER JOIN orders o       ON c.id = o.customer_id
+INNER JOIN order_items oi ON o.id = oi.order_id
+INNER JOIN products p     ON oi.product_id = p.id
+INNER JOIN suppliers s    ON p.supplier_id = s.id;</code></div></div></div>
 
-<div class="ex"><h3 class="ex-t">Adding and Subtracting Time Intervals With DATE_ADD and DATE_SUB</h3>
-<p class="ex-d">They move forward or backward in time through <span class="k">INTERVAL</span> with units such as <span class="k">DAY</span>, <span class="k">WEEK</span>, <span class="k">MONTH</span>, <span class="k">YEAR</span> and <span class="k">HOUR</span>, or compound units such as <span class="k">YEAR_MONTH</span>.</p>
-<p class="ex-d"><strong>Orders from the last 7 days:</strong></p>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT *
-FROM orders
-WHERE order_date >= DATE_SUB(CURDATE(), INTERVAL 7 DAY);</code></div></div>
-<p class="ex-d" style="margin-top:12px"><strong>Warranty end date, 30 days after the order:</strong></p>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT id, order_date, DATE_ADD(order_date, INTERVAL 30 DAY) AS warranty_end
-FROM orders;</code></div></div>
-<div class="note tip"><span class="ic">💡</span><p><strong>Important notes:</strong> these functions automatically handle month ends and leap years (for example, adding one month to <span class="k">2026-01-31</span> gives <span class="k">2026-02-28</span>). Adding hours or minutes to a <span class="k">DATE</span> column automatically changes the result type to <span class="k">DATETIME</span>.</p></div></div>
-
-<div class="ex"><h3 class="ex-t">Filtering by a Date Range With BETWEEN, and the Index Trap</h3>
-<p class="ex-d"><span class="k">BETWEEN</span> includes both the start and end values. With a <span class="k">DATETIME</span> column, <span class="k">'2026-11-30'</span> means midnight <span class="k">00:00:00</span>, so it misses the rows that come later on the same day:</p>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT id, customer_id, total_amount, order_date
-FROM orders
-WHERE order_date BETWEEN '2026-11-01' AND '2026-11-30';</code></div></div>
-<div class="note warn"><span class="ic">⚠️</span><p><strong>The performance trap with indexes:</strong> putting the date column inside a function such as <span class="k">YEAR(order_date) = 2026</span> stops MySQL from using the index on that column. The faster alternative is to filter directly with a range:</p></div>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>-- Slow: prevents the use of the index
-SELECT * FROM orders WHERE YEAR(order_date) = 2026;
-
--- Fast: benefits from the index
-SELECT *
-FROM orders
-WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01';</code></div></div></div>
+<div class="ex"><h3 class="ex-t">Practical Example 2: A Full LEFT JOIN Chain</h3>
+<p class="ex-d">Show all customers and the names of the products they bought (even if a customer bought nothing, like <span class="k">Mona Saeed</span>):</p>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.full_name, p.product_name
+FROM customers c
+LEFT JOIN orders o       ON c.id = o.customer_id
+LEFT JOIN order_items oi ON o.id = oi.order_id
+LEFT JOIN products p     ON oi.product_id = p.id;</code></div></div>
+<div class="note warn"><span class="ic">⚠️</span><p><strong>Important warning:</strong> using <span class="k">INNER JOIN</span> in the middle of a <span class="k">LEFT JOIN</span> chain removes the rows that found no match (so <span class="k">Mona Saeed</span> disappears) and cancels the effect of the <span class="k">LEFT JOIN</span> before it.</p></div></div>
 </section>
 
 <!-- 2 -->
-<section class="sec rv" id="dnu-en-s2">
-<div class="sec-head"><div class="num">2</div><h2>Handling Empty Values With IFNULL and COALESCE</h2></div>
-<p class="sec-lead">In SQL, <span class="k">NULL</span> means an unknown or unavailable value, and any arithmetic operation or direct comparison that involves <span class="k">NULL</span> gives <span class="k">NULL</span> or an undefined result.</p>
+<section class="sec rv" id="msj-en-s2">
+<div class="sec-head"><div class="num">2</div><h2>Condition in ON vs Condition in WHERE With LEFT JOIN</h2></div>
+<p class="sec-lead">Many people make the mistake of putting filter conditions on the right table inside <span class="k">WHERE</span> when using <span class="k">LEFT JOIN</span>, which leads to unexpected results.</p>
 
-<div class="ex"><h3 class="ex-t">The Difference Between IFNULL and COALESCE</h3>
+<div class="ex"><h3 class="ex-t">Quick comparison</h3>
 <div class="tw"><table class="cmp fmt">
-<thead><tr><th>Comparison</th><th>IFNULL(a, b)</th><th>COALESCE(a, b, c, ...)</th></tr></thead>
+<thead><tr><th>Comparison</th><th>Condition inside ON</th><th>Condition inside WHERE</th></tr></thead>
 <tbody>
-<tr><td>Number of arguments</td><td>Exactly two.</td><td>Unlimited.</td></tr>
-<tr><td>Standard compliance</td><td>Specific to MySQL.</td><td>ANSI SQL standard, works in all databases.</td></tr>
-<tr><td>How it works</td><td>If <span class="k">a</span> is <span class="k">NULL</span>, it returns <span class="k">b</span>.</td><td>Returns the first non-<span class="k">NULL</span> value from left to right.</td></tr>
+<tr><td>When it runs</td><td>During the join process.</td><td>After the join process is finished.</td></tr>
+<tr><td>Effect on <span class="k">LEFT JOIN</span></td><td>Keeps all rows of the left table and puts <span class="k">NULL</span> for what does not meet the condition.</td><td>Removes the non-matching rows (and effectively turns <span class="k">LEFT JOIN</span> into <span class="k">INNER JOIN</span>).</td></tr>
 </tbody></table></div></div>
 
-<div class="ex"><h3 class="ex-t">Practical Examples</h3>
-<p class="ex-d"><strong>Calculating the net amount after a discount (IFNULL):</strong></p>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT id, total_amount, (total_amount - IFNULL(discount, 0)) AS net_amount
-FROM orders;</code></div></div>
-<p class="ex-d" style="margin-top:12px"><strong>Choosing the first available phone number (COALESCE):</strong></p>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT full_name, COALESCE(phone, backup_phone, 'No Phone Available') AS contact
-FROM customers;</code></div></div></div>
-
-<div class="ex"><h3 class="ex-t">Warning: Replacing Numbers With Text in COALESCE</h3>
-<p class="ex-d">If you replace <span class="k">NULL</span> in a numeric column with text such as <span class="k">'Not Available'</span>, the whole result column becomes text (String), which causes three problems:</p>
-<ul class="lst">
-<li><strong>Sorting (ORDER BY):</strong> the order becomes alphabetical instead of numeric (so <span class="k">'100'</span> appears before <span class="k">'20'</span>).</li>
-<li><strong>Calculations:</strong> using functions such as <span class="k">SUM</span>, or adding up the resulting column, may give inaccurate results, because text counts as zero in a numeric conversion.</li>
-<li><strong>Backend code:</strong> the values reach PHP, JavaScript or Python as text instead of <span class="k">Int</span> or <span class="k">Float</span>.</li>
-</ul>
-<div class="note good"><span class="ic">✅</span><p><strong>The better alternative:</strong> replace <span class="k">NULL</span> with a number such as <span class="k">0</span> inside the query, or keep the value <span class="k">NULL</span> and show a phrase like "Not available" in the user interface.</p></div>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>-- Avoid this: turns the result into text
-SELECT COALESCE(price, 'Not Available') FROM products;
-
--- Better: the value stays numeric
-SELECT COALESCE(price, 0) FROM products;</code></div></div></div>
+<div class="ex"><h3 class="ex-t">Practical Example: All Customers With Only Their Orders Above 500</h3>
+<p class="ex-d"><strong>The correct way, with the condition in ON, keeps all customers:</strong></p>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.full_name, o.id AS order_id, o.total_amount
+FROM customers c
+LEFT JOIN orders o
+    ON c.id = o.customer_id
+   AND o.total_amount &gt; 500;</code></div></div>
+<div class="note good"><span class="ic">✅</span><p><strong>Result:</strong> all customers appear (including <span class="k">Mona Saeed</span> and any customer whose orders are under 500, with <span class="k">NULL</span> shown next to them in the order columns).</p></div>
+<p class="ex-d" style="margin-top:14px"><strong>The way that removes non-matching customers, with the condition in WHERE:</strong></p>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.full_name, o.id AS order_id, o.total_amount
+FROM customers c
+LEFT JOIN orders o ON c.id = o.customer_id
+WHERE o.total_amount &gt; 500;</code></div></div>
+<div class="note warn"><span class="ic">⚠️</span><p><strong>Result:</strong> <span class="k">Mona Saeed</span> and any customer without an order above 500 disappear, because comparing <span class="k">NULL &gt; 500</span> gives <span class="k">UNKNOWN</span>.</p></div></div>
 </section>
 
 <!-- 3 -->
-<section class="sec rv" id="dnu-en-s3">
-<div class="sec-head"><div class="num">3</div><h2>Combining Query Results With UNION and UNION ALL</h2></div>
-<p class="sec-lead">They stack the results of two or more <span class="k">SELECT</span> queries <strong>vertically</strong> (on top of each other), provided the number of columns is equal and their data types are compatible.</p>
-
-<div class="ex"><h3 class="ex-t">The Difference Between UNION and UNION ALL</h3>
-<div class="tw"><table class="cmp fmt typ">
-<thead><tr><th>Command</th><th>How it works</th></tr></thead>
-<tbody>
-<tr><td><span class="k">UNION</span></td><td>Combines the results and removes duplicate rows. Slower, because MySQL sorts the rows and removes duplicates in memory.</td></tr>
-<tr><td><span class="k">UNION ALL</span></td><td>Combines all the results and keeps duplicates. Much faster, and it is the recommended default choice.</td></tr>
-</tbody></table></div></div>
-
-<div class="ex"><h3 class="ex-t">Example: Combining Customers and Suppliers</h3>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT full_name, city, 'Customer' AS role
-FROM customers
-UNION ALL
-SELECT full_name, city, 'Supplier' AS role
-FROM suppliers
-ORDER BY full_name ASC;</code></div></div></div>
-
-<div class="ex"><h3 class="ex-t">Important Notes</h3>
+<section class="sec rv" id="msj-en-s3">
+<div class="sec-head"><div class="num">3</div><h2>Shortening Joins With USING</h2></div>
+<p class="sec-lead"><span class="k">USING (column_name)</span> is used as a short alternative to the <span class="k">ON</span> clause when the join column has exactly the same name in both tables.</p>
+<div class="ex">
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>-- Instead of the long condition in ON
+SELECT *
+FROM table_1
+INNER JOIN table_2 USING (customer_id);</code></div></div>
 <ul class="lst">
-<li>The column names in the final result are taken from the first <span class="k">SELECT</span> only.</li>
-<li>The <span class="k">ORDER BY</span> clause at the end sorts the entire combined result.</li>
-<li>Even though <span class="k">Ahmad Ali</span> exists in both <span class="k">customers</span> and <span class="k">suppliers</span>, the <span class="k">role</span> column has two different values (<span class="k">'Customer'</span> and <span class="k">'Supplier'</span>), which makes the two rows different, so <span class="k">UNION</span> keeps both of them as well.</li>
+<li><strong>The advantage:</strong> it merges the join column into a single column in the result instead of repeating it twice.</li>
+<li><strong>The condition:</strong> it does not work if the column name differs (for example, in our tables <span class="k">customers.id</span> versus <span class="k">orders.customer_id</span>), where we must use <span class="k">ON</span>.</li>
 </ul></div>
 </section>
 
 <!-- 4 -->
-<section class="sec rv" id="dnu-en-s4">
-<div class="sec-head"><div class="num">4</div><h2>Checking Existence With EXISTS and NOT EXISTS</h2></div>
-<p class="sec-lead"><span class="k">EXISTS</span> checks whether the subquery returns at least one row, and stops searching at the first match (which is why it is very fast). <span class="k">SELECT 1</span> is written by convention, because the actual returned values do not matter.</p>
+<section class="sec rv" id="msj-en-s4">
+<div class="sec-head"><div class="num">4</div><h2>Subquery Comparison Operators: ANY, SOME and ALL</h2></div>
+<p class="sec-lead">They are used to compare a single value in <span class="k">WHERE</span> with a list of values returned by a subquery.</p>
 
-<div class="ex"><h3 class="ex-t">Customers Who Have at Least One Order</h3>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.id, c.full_name
-FROM customers c
-WHERE EXISTS (
-    SELECT 1
-    FROM orders o
-    WHERE o.customer_id = c.id
+<div class="ex"><h3 class="ex-t">The operators and their meaning</h3>
+<div class="tw"><table class="cmp fmt typ">
+<thead><tr><th>Operator</th><th>Logical meaning</th><th>Practical equivalent</th></tr></thead>
+<tbody>
+<tr><td><span class="k">&gt; ANY</span> / <span class="k">&gt; SOME</span></td><td>Greater than at least one value in the list.</td><td>Greater than the smallest value (<span class="k">MIN</span>).</td></tr>
+<tr><td><span class="k">&lt; ANY</span> / <span class="k">&lt; SOME</span></td><td>Less than at least one value in the list.</td><td>Less than the largest value (<span class="k">MAX</span>).</td></tr>
+<tr><td><span class="k">&gt; ALL</span></td><td>Greater than all the values in the list.</td><td>Greater than the largest value (<span class="k">MAX</span>).</td></tr>
+<tr><td><span class="k">&lt; ALL</span></td><td>Less than all the values in the list.</td><td>Less than the smallest value (<span class="k">MIN</span>).</td></tr>
+</tbody></table></div>
+<div class="note tip"><span class="ic">💡</span><p><strong>Note:</strong> <span class="k">ANY</span> and <span class="k">SOME</span> are exact synonyms in SQL.</p></div></div>
+
+<div class="ex"><h3 class="ex-t">Practical Example: Higher-Priced Products With ANY</h3>
+<p class="ex-d">Products priced higher than the price of any product supplied by supplier number 2:</p>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT product_name, price
+FROM products
+WHERE price &gt; ANY (
+    SELECT price FROM products WHERE supplier_id = 2
 );</code></div></div></div>
 
-<div class="ex"><h3 class="ex-t">Customers Who Never Ordered (Anti-Join)</h3>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.id, c.full_name
-FROM customers c
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM orders o
-    WHERE o.customer_id = c.id
-);</code></div></div></div>
-
-<div class="ex"><h3 class="ex-t">Why Is NOT EXISTS Safer Than NOT IN When There Is a NULL?</h3>
-<p class="ex-d">If the subquery returns even a single <span class="k">NULL</span> value, as in <span class="k">NOT IN (1, 2, NULL)</span>, the expression is evaluated logically as <span class="k">id != 1 AND id != 2 AND id != NULL</span>. Since comparing any value with <span class="k">NULL</span> gives <span class="k">UNKNOWN</span>, the whole expression becomes <span class="k">UNKNOWN</span>, so the query returns <strong>0 rows (an empty result)</strong>.</p>
-<div class="note good"><span class="ic">✅</span><p><span class="k">NOT EXISTS</span>, on the other hand, handles the non-matching rows (including <span class="k">NULL</span>) safely and returns an accurate result.</p></div>
-<p class="ex-d" style="margin-top:12px">And if you have to use <span class="k">NOT IN</span>, exclude the empty values explicitly:</p>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT c.id, c.full_name
-FROM customers c
-WHERE c.id NOT IN (
-    SELECT customer_id
-    FROM orders
-    WHERE customer_id IS NOT NULL
+<div class="ex"><h3 class="ex-t">Practical Example: Higher-Value Orders With ALL</h3>
+<p class="ex-d">Orders whose value is higher than all the orders of customer number 1:</p>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT id, customer_id, total_amount
+FROM orders
+WHERE total_amount &gt; ALL (
+    SELECT total_amount FROM orders WHERE customer_id = 1
 );</code></div></div></div>
 </section>
 
 <!-- 5 -->
-<section class="sec rv" id="dnu-en-s5">
+<section class="sec rv" id="msj-en-s5">
 <div class="sec-head"><div class="num">5</div><h2>The Subquery Inside SELECT</h2></div>
-<p class="sec-lead">Called a <span class="k">Scalar Subquery</span>, it is used to calculate a single value and show it as an extra column next to each row of the outer query:</p>
-<div class="ex">
+<p class="sec-lead">Called a <span class="k">Scalar Subquery</span>, it is used to show a single value as an extra column next to each row.</p>
+<div class="note tip"><span class="ic">💡</span><p><strong>The golden rule:</strong> a subquery inside <span class="k">SELECT</span> must return only one value (one row × one column at most), otherwise MySQL gives the error <span class="k">Subquery returns more than 1 row</span>.</p></div>
+
+<div class="ex"><h3 class="ex-t">The Two Kinds of Subquery Inside SELECT</h3>
+<p class="ex-d"><strong>Non-Correlated:</strong> independent of the outer query and calculated once, such as showing the average of all orders next to each order:</p>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT
+    id AS order_id,
+    total_amount,
+    (SELECT ROUND(AVG(total_amount), 2) FROM orders) AS overall_avg
+FROM orders;</code></div></div>
+<p class="ex-d" style="margin-top:12px"><strong>Correlated:</strong> depends on the outer query's row and runs for every row, such as calculating each customer's number of orders and total spending:</p>
 <div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT
     c.full_name,
     (SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.id) AS orders_count,
-    IFNULL(
+    COALESCE(
         (SELECT SUM(o.total_amount) FROM orders o WHERE o.customer_id = c.id),
         0
     ) AS total_spent
-FROM customers c;</code></div></div></div>
+FROM customers c;</code></div></div>
+<div class="note tip"><span class="ic">💡</span><p><strong>Note:</strong> aggregate functions such as <span class="k">SUM</span> return <span class="k">NULL</span> when no rows match (like <span class="k">Mona Saeed</span>), so we wrap them in <span class="k">COALESCE</span> or <span class="k">IFNULL</span>, while <span class="k">COUNT</span> returns zero directly.</p></div></div>
+</section>
 
-<div class="ex"><h3 class="ex-t">Basic Rules and Notes</h3>
-<div class="note tip"><span class="ic">💡</span><p><strong>The golden rule:</strong> a subquery inside <span class="k">SELECT</span> must return at most one value (one row and one column), otherwise the error <span class="k">Subquery returns more than 1 row</span> appears.</p></div>
-<div class="note tip"><span class="ic">💡</span><p><strong>When there is no match:</strong> aggregate functions such as <span class="k">SUM</span> return <span class="k">NULL</span> when no rows match, so it is recommended to wrap them in <span class="k">IFNULL</span> (or <span class="k">COALESCE</span>), while <span class="k">COUNT</span> returns <span class="k">0</span>.</p></div>
-<div class="note warn"><span class="ic">⚠️</span><p><strong>Performance:</strong> it runs as a correlated subquery once for every row of the outer query, which is fine for small and medium tables. With huge data, rewriting it with <span class="k">LEFT JOIN</span> and <span class="k">GROUP BY</span> is often faster:</p></div>
-<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT
-    c.full_name,
-    COUNT(o.id) AS orders_count,
-    IFNULL(SUM(o.total_amount), 0) AS total_spent
-FROM customers c
-LEFT JOIN orders o ON o.customer_id = c.id
-GROUP BY c.id, c.full_name;</code></div></div></div>
+<!-- 6 -->
+<section class="sec rv" id="msj-en-s6">
+<div class="sec-head"><div class="num">6</div><h2>Tuple Comparison With a Subquery and a Self Join</h2></div>
+<p class="sec-lead">This query aims to find the number and name of the customers who placed two orders (2 orders) on the same day, using a subquery with a self join and a tuple comparison.</p>
+<div class="ex">
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT id, full_name
+FROM customers
+WHERE (id, 2) IN (
+    SELECT o1.customer_id, COUNT(o1.id)
+    FROM orders o1
+    JOIN orders o2
+        ON o1.customer_id = o2.customer_id
+       AND o1.id != o2.id
+       AND o1.order_date = o2.order_date
+    GROUP BY o1.customer_id, o1.order_date
+);</code></div></div></div>
+
+<div class="ex"><h3 class="ex-t">Explaining the Parts of the Query</h3>
+<ul class="lst">
+<li><strong>The outer query</strong> <span class="k">WHERE (id, 2) IN (...)</span>: uses a comparison of a pair of values (a Row Constructor), looking for customers whose <span class="k">id</span> appears paired with the number 2 in the subquery results.</li>
+<li><strong>The self join</strong> <span class="k">FROM orders o1 JOIN orders o2</span>: joins the <span class="k">orders</span> table to itself to compare each order with the other orders.</li>
+<li><strong>The join conditions</strong> <span class="k">ON ...</span>:
+<ul class="lst">
+<li><span class="k">o1.customer_id = o2.customer_id</span>: both orders belong to the same customer.</li>
+<li><span class="k">o1.id != o2.id</span>: excludes comparing an order with itself.</li>
+<li><span class="k">o1.order_date = o2.order_date</span>: both orders are on the same date.</li>
+</ul></li>
+<li><strong>Why the number 2?</strong> If a customer has two orders on the same day (say order A and order B), the self join produces two rows: <span class="k">(A, B)</span> and <span class="k">(B, A)</span>, so the result of <span class="k">COUNT(o1.id)</span> equals 2.</li>
+</ul></div>
+
+<div class="ex"><h3 class="ex-t">Two Important Notes About GROUP BY in This Query</h3>
+<div class="note warn"><span class="ic">⚠️</span><p><strong>GROUP BY is required:</strong> because the subquery combines the aggregate function <span class="k">COUNT(o1.id)</span> with the plain column <span class="k">o1.customer_id</span>, removing <span class="k">GROUP BY</span> causes an error in modern MySQL versions (<span class="k">ONLY_FULL_GROUP_BY</span>), and in XAMPP / MariaDB it merges all rows into one row and gives a wrong result.</p></div>
+<div class="note warn"><span class="ic">⚠️</span><p><strong>Grouping by customer and date together</strong> (<span class="k">o1.customer_id, o1.order_date</span>): if the grouping were by <span class="k">o1.customer_id</span> only, and a customer placed two orders on Saturday and two on Sunday, the result would be 4 and the customer would not appear in the result.</p></div></div>
+
+<div class="ex"><h3 class="ex-t">The Cleaner, Faster Alternative (No Self Join Needed)</h3>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="cp" data-label="Copy" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="pre"><code>SELECT id, full_name
+FROM customers
+WHERE id IN (
+    SELECT customer_id
+    FROM orders
+    GROUP BY customer_id, order_date
+    HAVING COUNT(id) = 2
+);</code></div></div></div>
 </section>
 
 <button type="button" class="top" data-pdf-ignore aria-label="Back to top"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg></button>
@@ -1118,11 +1144,11 @@ GROUP BY c.id, c.full_name;</code></div></div></div>
 (function(){
 /* ================= Settings (English / LTR) ================= */
 var CFG={
-  sel:'.lxe[data-lesson="dnu-en"]',idp:'dnu-en-',toastCls:'lxe-toast',
+  sel:'.lxe[data-lesson="msj-en"]',idp:'msj-en-',toastCls:'lxe-toast',
   dir:'ltr',lang:'en',
-  filename:'MySQL-Dates-NULL-Union-Subqueries-EN.pdf',
-  pdfTitle:'Date Calculations, NULL Handling, UNION, EXISTS and Subqueries in MySQL',
-  headerText:'Dates, NULL, UNION, EXISTS & Subqueries',
+  filename:'MySQL-MultiJoin-ON-WHERE-ANY-ALL-EN.pdf',
+  pdfTitle:'Multi-Table JOINs, ON vs WHERE, ANY and ALL in MySQL',
+  headerText:'Multi-Table JOIN, ON vs WHERE & ANY/ALL',
   headerSub:'Lecture Summary',
   siteName:location.hostname,contentW:760,timeoutMs:120000,
   t:{prep:'Preparing… ',page:function(n,p){return 'Page '+n+' of '+p;},
@@ -1186,7 +1212,7 @@ x.font=fb;x.fillStyle=cb;x.direction=bDir||CFG.dir;x.textAlign=RTL?'left':'right
 var u=c.toDataURL('image/png');c.width=c.height=0;return u;}
 
 /* Light SQL syntax highlighting (display only; copy reads plain text) */
-var KW='YEAR_MONTH|IFNULL|COALESCE|WEEK|HOUR|ALL|INNER|LEFT|RIGHT|CROSS|FULL|OUTER|JOIN|UNION|NOT|NULL|TIMESTAMPDIFF|TIMEDIFF|TIME_TO_SEC|MOD|GENERATED|ALWAYS|STORED|VIRTUAL|GROUP|HAVING|SUM|AVG|MAX|MIN|COUNT|NOW|CURDATE|CURTIME|CURRENT_TIMESTAMP|TIMESTAMP|DATE_FORMAT|DATE_ADD|DATE_SUB|DATEDIFF|INTERVAL|DAY|MONTHNAME|MONTH|QUARTER|DATE|TIME|EXISTS|AS|DISTINCT|CONCAT_WS|CONCAT|BINARY|ORDER|BY|ASC|DESC|LIMIT|IS|OR|IN|LIKE|BETWEEN|INSERT|INTO|VALUES|IGNORE|DUPLICATE|AUTO_INCREMENT|TRUNCATE|CREATE|ALTER|TABLE|ADD|DROP|COLUMN|MODIFY|CHANGE|RENAME|TO|CONSTRAINT|UNIQUE|CHECK|DEFAULT|SET|PRIMARY|FOREIGN|KEY|REFERENCES|ON|DELETE|UPDATE|CASCADE|RESTRICT|NOT|NULL|SELECT|FROM|WHERE|AND|INT|VARCHAR|DECIMAL|YEAR';
+var KW='USING|SOME|ANY|ROUND|YEAR_MONTH|IFNULL|COALESCE|WEEK|HOUR|ALL|INNER|LEFT|RIGHT|CROSS|FULL|OUTER|JOIN|UNION|NOT|NULL|TIMESTAMPDIFF|TIMEDIFF|TIME_TO_SEC|MOD|GENERATED|ALWAYS|STORED|VIRTUAL|GROUP|HAVING|SUM|AVG|MAX|MIN|COUNT|NOW|CURDATE|CURTIME|CURRENT_TIMESTAMP|TIMESTAMP|DATE_FORMAT|DATE_ADD|DATE_SUB|DATEDIFF|INTERVAL|DAY|MONTHNAME|MONTH|QUARTER|DATE|TIME|EXISTS|AS|DISTINCT|CONCAT_WS|CONCAT|BINARY|ORDER|BY|ASC|DESC|LIMIT|IS|OR|IN|LIKE|BETWEEN|INSERT|INTO|VALUES|IGNORE|DUPLICATE|AUTO_INCREMENT|TRUNCATE|CREATE|ALTER|TABLE|ADD|DROP|COLUMN|MODIFY|CHANGE|RENAME|TO|CONSTRAINT|UNIQUE|CHECK|DEFAULT|SET|PRIMARY|FOREIGN|KEY|REFERENCES|ON|DELETE|UPDATE|CASCADE|RESTRICT|NOT|NULL|SELECT|FROM|WHERE|AND|INT|VARCHAR|DECIMAL|YEAR';
 var HL=new RegExp("(--[^\\n]*)|('[^'\\n]*')|(`[^`\\n]*`)|\\b(\\d+)\\b|\\b("+KW+")\\b","gi");
 var AR=/[\u0600-\u06FF]/;
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -1307,7 +1333,7 @@ heads.forEach(function(h){io2.observe(h);});
 })();
 </script>
 <script>
-(function(){var r=document.querySelectorAll('.lxe[data-lesson="dnu-en"] table');
+(function(){var r=document.querySelectorAll('.lxe[data-lesson="msj-en"] table');
 for(var i=0;i<r.length;i++){var th=r[i].querySelectorAll('thead th');var rows=r[i].querySelectorAll('tbody tr');
 for(var j=0;j<rows.length;j++){var td=rows[j].children;for(var k=0;k<td.length;k++){if(th[k])td[k].setAttribute('data-label',th[k].textContent.trim());}}}})();
 </script>
@@ -1318,7 +1344,7 @@ for(var j=0;j<rows.length;j++){var td=rows[j].children;for(var k=0;k<td.length;k
     </article>
     <a href="/" class="inline-block mt-10 text-brand font-bold underline" data-ar="العودة إلى كل الدروس" data-en="Back to all lessons">العودة إلى كل الدروس</a>
   </main>
-  <script type="application/json" id="post-meta">{"slug":"lesson-13","hasEn":true,"default":"ar","site":{"ar":"دفتر الدروس","en":"Lessons Notebook"},"ar":{"title":"حسابات التاريخ والقيم الفارغة ودمج الاستعلامات والتحقق من الوجود في MySQL","description":"درس عملي يشرح حسابات التاريخ في MySQL مثل DATEDIFF و DATE_ADD و BETWEEN وفخ الفهارس، والتعامل مع القيم الفارغة بـ IFNULL و COALESCE، ودمج النتائج بـ UNION و UNION ALL، والتحقق من الوجود بـ EXISTS و NOT EXISTS وفخ NOT IN، ثم الاستعلام الفرعي داخل SELECT، مع أمثلة SQL جاهزة للنسخ وملخص P"},"en":{"title":"Date Calculations, NULL Handling, UNION, EXISTS and Subqueries in MySQL","description":"A hands-on lesson for on MySQL date calculations such as DATEDIFF, DATE_ADD and BETWEEN, and the index trap. It covers handling empty values with IFNULL and COALESCE, combining results with UNION and UNION ALL, and checking existence with EXISTS and NOT EXISTS, including the NOT IN"}}</script>
+  <script type="application/json" id="post-meta">{"slug":"lesson-13","hasEn":true,"default":"ar","site":{"ar":"دفتر الدروس","en":"Lessons Notebook"},"ar":{"title":"الربط متعدد الجداول وفرق ON و WHERE ومعاملات ANY و ALL في MySQL","description":"درس عملي يشرح الربط متعدد الجداول وكيفية اختيار جدول البداية، والفرق بين وضع الشرط في ON أو WHERE مع LEFT JOIN، واختصار الربط بـ USING، ومعاملات المقارنة الفرعية ANY و SOME و ALL، والاستعلام داخل SELECT بنوعيه المرتبط وغير المرتبط، ثم المقارنة الثنائية مع الربط الذاتي، بأمثلة SQL جاهزة"},"en":{"title":"Multi-Table JOINs, ON vs WHERE, ANY and ALL in MySQL","description":"A hands-on lesson on multi-table joins and choosing the starting table, the difference between putting a condition in ON or WHERE with LEFT JOIN, and shortening joins with USING. It also covers the subquery operators ANY, SOME and ALL, correlated and non-correlated subqueries in"}}</script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script src="/assets/post.js"></script>
 </body>
